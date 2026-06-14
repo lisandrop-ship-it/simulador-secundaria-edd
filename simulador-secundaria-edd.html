@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador EDD – Secundaria y ETP</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f4f6f9;min-height:100vh}
+.wrap{max-width:740px;margin:0 auto;padding:1.25rem 1rem 2.5rem}
+.card{background:#fff;border:0.5px solid #dde1e9;border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1rem}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600;letter-spacing:.02em}
+.pill-blue{background:#dbeafe;color:#1e40af}
+.pill-green{background:#dcfce7;color:#166534}
+.pill-amber{background:#fef3c7;color:#92400e}
+.pill-red{background:#fee2e2;color:#991b1b}
+.pill-purple{background:#ede9fe;color:#5b21b6}
+.pill-teal{background:#ccfbf1;color:#0f5448}
+.pill-rose{background:#ffe4e6;color:#9f1239}
+.pill-gray{background:#f3f4f6;color:#374151}
+.header{background:linear-gradient(135deg,#1e3a5f 0%,#2563eb 100%);border-radius:16px;padding:1.75rem 2rem;margin-bottom:1.25rem;color:#fff}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
+.metric{background:#fff;border:0.5px solid #dde1e9;border-radius:10px;padding:.875rem;text-align:center}
+.metric-val{font-size:21px;font-weight:600;color:#1e3a5f;margin:4px 0 2px}
+.metric-lbl{font-size:11px;color:#6b7280}
+.tip{background:#fef9ec;border:0.5px solid #f0d070;border-left:3px solid #d97706;border-radius:8px;padding:.875rem 1rem;margin-bottom:1rem}
+.opt-btn{width:100%;text-align:left;font-family:inherit;background:#fff;border:1px solid #dde1e9;border-radius:10px;padding:11px 14px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;transition:border-color .15s,background .15s;margin-bottom:7px}
+.opt-btn:not(:disabled):hover{border-color:#2563eb;background:#eff6ff}
+.opt-btn.correct{background:#f0fdf4;border:1.5px solid #16a34a}
+.opt-btn.wrong{background:#fff5f5;border:1.5px solid #dc2626}
+.opt-btn:disabled{cursor:default}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px}
+.badge-neutral{background:#f3f4f6;color:#374151}
+.badge-ok{background:#16a34a;color:#fff}
+.badge-err{background:#dc2626;color:#fff}
+.badge-sel{background:#2563eb;color:#fff}
+.progress-bar{height:5px;background:#e5e7eb;border-radius:5px;overflow:hidden;margin-bottom:4px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#2563eb,#7c3aed);border-radius:5px;transition:width .4s}
+.explain{background:#eff6ff;border:0.5px solid #bfdbfe;border-left:3px solid #2563eb;border-radius:8px;padding:.875rem 1rem;margin-top:.75rem}
+.timer{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:8px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.timer-ok{background:#f0fdf4;color:#166534}
+.timer-warn{background:#fef3c7;color:#92400e}
+.timer-danger{background:#fee2e2;color:#991b1b}
+.nav-btn{flex:1;padding:11px 16px;border-radius:9px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:opacity .15s}
+.nav-sec{background:#f3f4f6;border:0.5px solid #d1d5db;color:#374151}
+.nav-pri{background:#2563eb;color:#fff;border:none}
+.nav-btn:disabled{opacity:.38;cursor:not-allowed}
+.nav-btn:not(:disabled):hover{opacity:.9}
+.cat-bar{height:8px;background:#e5e7eb;border-radius:8px;overflow:hidden;margin-top:4px}
+.cat-fill{height:100%;border-radius:8px;transition:width .5s}
+.review-num{width:34px;height:34px;border-radius:7px;font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid #dde1e9;background:#f9fafb;color:#6b7280}
+.review-num.ok{background:#f0fdf4;border-color:#16a34a;color:#166534}
+.review-num.bad{background:#fff5f5;border-color:#dc2626;color:#991b1b}
+.review-num.skip{background:#fef3c7;border-color:#d97706;color:#92400e}
+.review-num.act{border:2.5px solid #2563eb}
+.catmod{display:inline-block;background:#eff6ff;color:#1e40af;border-radius:5px;padding:2px 9px;font-size:11px;font-weight:600;margin-bottom:8px;letter-spacing:.02em}
+.results-hero{border-radius:14px;padding:1.5rem 2rem;text-align:center;margin-bottom:1rem}
+.scale-row{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:7px;margin-bottom:4px}
+.section-title{font-size:13px;font-weight:600;color:#374151;margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.04em}
+.feat-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:#f3f4f6;border-radius:6px;font-size:12px;color:#374151;margin-right:6px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {useState,useEffect,useCallback,useMemo}=React;
+const h=React.createElement;
+
+/* ═══════════════════════════════════════════════════════════════
+   BANCO DE PREGUNTAS
+   opts[0] = SIEMPRE la respuesta correcta en origen
+   Las opciones se mezclan al preparar la sesión
+═══════════════════════════════════════════════════════════════ */
+const BANK=[
+// ─── ETP: PLANIFICACIÓN DE MÓDULOS (10) ──────────────────────────────────────
+{"cat":"ETP · Planificación",
+"text":"Al inicio del módulo de Instalaciones Eléctricas Domiciliarias del Bachillerato Técnico, el docente aplica una evaluación diagnóstica y obtiene tres perfiles distintos: un grupo que domina el vocabulario técnico básico y ha trabajado informalmente en el sector, otro que nunca ha manipulado equipos eléctricos, y un tercer grupo que confunde conceptos de corriente alterna y continua. El módulo tiene ocho semanas y los Resultados de Aprendizaje exigen que todos los estudiantes sean capaces de instalar, verificar y documentar una instalación domiciliaria básica al finalizar. ¿Cuál es la decisión de planificación más coherente con este diagnóstico y con los estándares de la modalidad?",
+"opts":["Diseñar itinerarios diferenciados de inicio que partan del nivel de cada grupo, articulando en las semanas intermedias una secuencia común de práctica supervisada progresiva, de modo que todos arriben a la misma tarea integradora final con distintos recorridos de llegada.","Nivelar al grupo completo durante las dos primeras semanas con los conceptos de corriente alterna y continua, independientemente de la experiencia previa, antes de iniciar cualquier actividad de taller que distinga niveles.","Organizar al grupo en equipos heterogéneos donde quienes tienen experiencia previa actúen como guías técnicos de los demás durante todas las prácticas, aprovechando ese conocimiento informal como recurso pedagógico permanente.","Aplicar una segunda evaluación al grupo con experiencia para determinar si puede recibir exención parcial del módulo, dedicando el tiempo liberado a profundizar los contenidos con los grupos sin experiencia."],
+"exp":"En ETP, los Resultados de Aprendizaje son el destino común; el diseño diferenciado de inicio permite que cada grupo avance desde su punto partida real sin perder el tiempo de quienes ya saben ni abandonar a quienes necesitan mayor andamiaje. La nivelación homogénea desperdicia el capital técnico de quienes ya saben; los equipos heterogéneos permanentes asignan responsabilidad docente a los estudiantes sin que necesariamente aprendan más ellos."},
+
+{"cat":"ETP · Planificación",
+"text":"El docente técnico de Contabilidad Computarizada planifica el módulo para quinto año del Bachillerato Técnico en Administración. Al diseñar los Criterios de Evaluación, los redacta en términos de conocimiento declarativo: 'El estudiante conoce los asientos contables', 'El estudiante identifica los estados financieros'. Al revisarla, el coordinador pedagógico señala que esa redacción no corresponde al modelo de la modalidad. ¿Cuál es el fundamento de esa observación y cómo debe corregirse la planificación?",
+"opts":["Los Criterios de Evaluación en ETP deben expresar desempeño observable en situación: 'El estudiante registra y clasifica transacciones en el sistema contable según los protocolos de la especialidad', articulando el hacer técnico con el nivel de calidad y las condiciones de ejecución esperadas.","El coordinador tiene razón en que la redacción es demasiado genérica, pero la corrección debe hacerse aumentando la especificidad del conocimiento declarativo, no cambiando el verbo, ya que la contabilidad es una especialidad predominantemente conceptual.","La redacción es adecuada para los Resultados de Aprendizaje pero no para los Criterios de Evaluación, que deben formularse como indicadores de actitud profesional y no como descriptores de conocimiento ni de desempeño técnico.","Los verbos deben reemplazarse por los establecidos en la taxonomía oficial del currículo académico, garantizando así coherencia entre los módulos de especialidad y las asignaturas del componente de formación general del Bachillerato Técnico."],
+"exp":"Los Criterios de Evaluación en ETP son indicadores normalizados de desempeño: expresan qué hace el estudiante, en qué condiciones y con qué nivel de calidad. Formularlos como conocimiento declarativo desconecta la evaluación del desempeño competencial que define la modalidad y que el sector productivo puede verificar."},
+
+{"cat":"ETP · Planificación",
+"text":"El módulo de Confección Industrial del Bachillerato Técnico tiene planificadas 120 horas de taller. A mitad del módulo, el docente constata que solo ha completado el 30% de los Resultados de Aprendizaje previstos porque los estudiantes tardan más de lo esperado en las prácticas de costura básica. Hay ocho semanas disponibles para cubrir el 70% restante. ¿Cuál es la decisión pedagógica más fundamentada?",
+"opts":["Revisar cuáles Resultados de Aprendizaje son imprescindibles para la competencia integradora del módulo, priorizar aquellos y diseñar prácticas acumulativas que permitan trabajar varios RA en una sola tarea compleja, reduciendo la fragmentación de los contenidos.","Incrementar el ritmo de las sesiones reduciendo el tiempo de retroalimentación individual para poder cubrir todos los Resultados de Aprendizaje antes del cierre, ya que completar el programa es la responsabilidad central del docente técnico.","Comunicar a la dirección del politécnico que el módulo requiere 40 horas adicionales de taller para ser completado adecuadamente y esperar la autorización antes de tomar cualquier decisión de ajuste curricular.","Mantener el ritmo actual y documentar los Resultados de Aprendizaje no alcanzados para que sean retomados en el módulo siguiente del plan de estudios, evitando comprometer la calidad de lo que sí se puede enseñar bien."],
+"exp":"Priorizar los RA imprescindibles y diseñar tareas acumulativas que integren varios en una sola práctica compleja es la respuesta técnica correcta: maximiza el aprendizaje en el tiempo disponible sin reducir la retroalimentación (que es crítica en ETP) ni posponer sin justificación pedagógica clara."},
+
+{"cat":"ETP · Planificación",
+"text":"Al planificar el módulo de Refrigeración y Climatización de quinto año, el docente detecta que los contenidos teóricos y las prácticas de taller están organizados en bloques separados: seis semanas de teoría seguidas de seis semanas de práctica. El coordinador señala que ese diseño no es coherente con el modelo curricular de la modalidad. ¿Por qué es correcta esa observación?",
+"opts":["El diseño separa artificialmente la comprensión de la acción, cuando en ETP ambas deben desarrollarse de forma integrada: la teoría debe surgir de la práctica como herramienta de comprensión y regulación, no como prerequisito para ella.","El coordinador tiene razón porque la normativa establece que el tiempo de taller debe representar al menos el 70% del módulo desde la primera semana, y concentrar la teoría al inicio incumple esa distribución temporal mínima.","El diseño es incorrecto porque invierte el orden: primero debe realizarse la práctica exploratoria sin conocimiento previo, y la teoría debe introducirse solo cuando los estudiantes hayan fallado en la práctica y necesiten un marco conceptual para interpretar sus errores.","La observación del coordinador se refiere a que los Resultados de Aprendizaje del módulo no pueden evaluarse de forma sumativa al final si la práctica no comenzó desde las primeras semanas del período."],
+"exp":"La separación teoría-práctica contradice el modelo competencial de ETP, donde el conocimiento técnico se construye y se aplica de forma integrada. Los Resultados de Aprendizaje son competencias de desempeño que requieren que la comprensión conceptual y la ejecución técnica se desarrollen simultáneamente desde el inicio del módulo."},
+
+{"cat":"ETP · Planificación",
+"text":"Un docente técnico de Electrónica Digital diseña la evaluación final de su módulo como un proyecto integrador donde los estudiantes deben diseñar, armar y documentar un circuito lógico funcional. Al revisar la planificación, el docente se da cuenta de que las actividades de las semanas previas no incluyen ninguna práctica de documentación técnica, aunque ese componente aparece como Criterio de Evaluación del módulo. ¿Qué implica esta inconsistencia y cómo debe resolverse?",
+"opts":["La documentación técnica es una competencia que debe enseñarse y practicarse antes de evaluarse: la planificación debe incorporar actividades explícitas de documentación en semanas anteriores al proyecto final, vinculadas a cada práctica previa como parte del proceso técnico.","La inconsistencia es menor porque la documentación técnica es una habilidad transversal que los estudiantes pueden transferir desde otras asignaturas del Bachillerato Técnico sin necesidad de enseñanza específica en el módulo de Electrónica.","El proyecto final puede evaluarse sin ese componente si el docente notifica formalmente al coordinador que la documentación no fue trabajada durante el módulo, ajustando los Criterios de Evaluación para el período en cuestión.","La solución es añadir una sesión de dos horas de instrucción sobre documentación técnica la semana anterior al proyecto final, garantizando que los estudiantes reciban la información necesaria antes de ser evaluados."],
+"exp":"Evaluar una competencia que no fue enseñada ni practicada es un error pedagógico y ético. La documentación técnica debe integrarse como componente de cada práctica del módulo, no presentarse la semana anterior a la evaluación como instrucción compensatoria."},
+
+{"cat":"ETP · Planificación",
+"text":"El docente técnico de Diseño de Modas recibe un grupo de cuarto año donde varios estudiantes tienen experiencia en costura doméstica pero hábitos incorrectos de postura ergonómica y manejo de herramientas que representan riesgos de seguridad en el taller. El docente debe planificar cómo incorporar la corrección de esos hábitos sin generar resistencia en quienes perciben su experiencia como una ventaja. ¿Cuál es la estrategia de planificación más adecuada?",
+"opts":["Incorporar desde el inicio del módulo la seguridad y la ergonomía como criterios explícitos de evaluación, modelar las prácticas correctas con justificación técnica y profesional, y diseñar actividades de autoevaluación donde los estudiantes comparen sus hábitos con los estándares del sector.","Corregir los hábitos incorrectos de forma directa en las primeras sesiones, señalando frente al grupo las conductas que representan riesgos, para que los demás estudiantes internalicen desde el inicio cuáles son los estándares del taller.","Posponer la corrección de hábitos hasta que los estudiantes demuestren dominio técnico en las operaciones de confección, evitando interferir con la confianza que les genera su experiencia previa en las primeras semanas del módulo.","Diseñar actividades diferenciadas para los estudiantes con experiencia previa donde practiquen directamente con materiales reales, separándolos del grupo sin experiencia para que no transmitan hábitos incorrectos a quienes aprenden desde cero."],
+"exp":"Incorporar la seguridad y ergonomía como criterio evaluado desde el inicio con justificación profesional es la estrategia que convierte la corrección en aprendizaje, no en juicio. Señalar frente al grupo genera vergüenza; posponer prolonga el riesgo; separar al grupo crea dos itinerarios sin necesidad."},
+
+{"cat":"ETP · Planificación",
+"text":"Al comenzar el Bachillerato Técnico en Agropecuaria, el docente de cuarto año diseña el módulo de Producción Vegetal. Quiere que la planificación conecte los contenidos técnicos con el entorno productivo real de la comunidad, ya que muchos estudiantes provienen de familias con actividad agrícola. ¿Cuál es el criterio de diseño curricular más pertinente para lograr esa articulación sin desvirtuar los Resultados de Aprendizaje del módulo?",
+"opts":["Diseñar las situaciones de aprendizaje usando las condiciones reales de la zona (tipos de suelo, cultivos locales, temporadas) como contexto de aplicación de los RA, garantizando que los estándares técnicos del módulo se desarrollen en ese entorno sin reducir su nivel de exigencia.","Modificar los Resultados de Aprendizaje del módulo para que sean específicos de los cultivos de la comunidad local, priorizando la pertinencia contextual sobre los estándares técnicos establecidos a nivel nacional en el plan de estudios.","Invitar a productores locales al aula para que compartan sus prácticas agropecuarias antes de iniciar la planificación técnica, y diseñar el módulo en función de lo que los productores identifiquen como las necesidades más urgentes del sector en la zona.","Diseñar visitas a fincas locales como actividad de inicio y cierre del módulo, usando el entorno comunitario como motivación de entrada y como evidencia final de aprendizaje, sin modificar la secuencia técnica planificada para las semanas intermedias."],
+"exp":"Usar el contexto local como entorno de aplicación de los RA, sin modificar sus estándares, es el equilibrio correcto entre pertinencia y rigor. Adaptar los RA al contexto local puede comprometer la validez de la certificación; diseñar el módulo según lo que los productores pidan invierte la lógica curricular."},
+
+{"cat":"ETP · Planificación",
+"text":"Un docente técnico de Refrigeración y Climatización recibe en su grupo de quinto año a dos estudiantes que ya trabajan en el sector de forma informal. Uno de ellos interrumpe constantemente para corregir al docente con base en su experiencia práctica, generando tensión en el grupo. El docente necesita gestionar esa dinámica desde la planificación del módulo, no solo desde la gestión del aula. ¿Cuál es la decisión más fundamentada?",
+"opts":["Diseñar actividades donde la experiencia práctica del sector sea un insumo explícito del módulo: casos reales que el estudiante trae del campo son analizados con los criterios técnicos del currículo, convirtiendo el conocimiento informal en objeto de estudio formal con valor pedagógico.","Establecer desde el inicio normas de participación que limiten las intervenciones no solicitadas, comunicándole al estudiante en privado que las correcciones deben realizarse fuera del horario de clase para no interferir con el desarrollo de las sesiones.","Aplicar una evaluación de reconocimiento de aprendizajes previos que permita al estudiante con mayor experiencia demostrar que ya domina parte de los RA del módulo, ajustando su participación al nivel de complejidad que le corresponde.","Ubicar a ambos estudiantes como monitores técnicos del grupo, asignándoles la responsabilidad de supervisar las prácticas de sus compañeros, lo que canaliza su experiencia de forma productiva y reduce las interrupciones durante las explicaciones."],
+"exp":"Convertir la experiencia del sector en objeto de análisis técnico con criterios del currículo es la estrategia que simultáneamente respeta el saber del estudiante, lo somete a rigor académico y enriquece el aprendizaje del grupo. Las normas de silencio o los roles de monitor son parches que no resuelven la tensión entre conocimiento formal e informal."},
+
+{"cat":"ETP · Planificación",
+"text":"El equipo de coordinación del Bachillerato Técnico en TIC revisa las planificaciones de los módulos especializados de quinto año y detecta que ningún docente ha incorporado explícitamente competencias digitales transversales (ciberseguridad básica, ética digital, documentación de procesos en herramientas colaborativas) en sus módulos, aunque el perfil de egreso del título las exige. ¿Qué decisión pedagógica y de gestión es más adecuada?",
+"opts":["Coordinar con los docentes técnicos la incorporación de esas competencias en los módulos donde tienen mayor pertinencia contextual, diseñando criterios de evaluación transversales que puedan ser observados en las tareas propias de cada especialidad sin generar módulos adicionales.","Crear un módulo independiente de competencias digitales transversales para todos los estudiantes de quinto año, separando esas competencias del contenido técnico de los módulos especializados para garantizar que reciban atención didáctica específica.","Solicitar a los docentes que incluyan esas competencias en sus planificaciones para el siguiente período, sin modificar las del período actual, ya que cambiar las planificaciones a mitad de año afectaría la coherencia de las secuencias ya iniciadas.","Evaluar al finalizar el año si los estudiantes desarrollaron esas competencias de forma espontánea a través del uso cotidiano de herramientas digitales en los módulos, y diseñar una intervención solo si los resultados muestran brechas significativas."],
+"exp":"Las competencias transversales del perfil de egreso deben estar ancladas en los módulos donde tienen pertinencia natural, no en módulos separados ni evaluadas de forma espontánea. La coordinación para incorporarlas con criterios evaluativos transversales garantiza coherencia curricular sin fragmentar la formación técnica."},
+
+{"cat":"ETP · Planificación",
+"text":"Un docente técnico de Mecánica Automotriz planifica el módulo de Diagnóstico Electrónico para sexto año. El scanner de diagnóstico del taller está dañado y la reparación tomará al menos seis semanas. El módulo dura ocho semanas. ¿Cuál es la decisión de planificación que mejor preserva la intención formativa de los Resultados de Aprendizaje?",
+"opts":["Reorganizar la secuencia para que las seis primeras semanas desarrollen los fundamentos conceptuales del diagnóstico electrónico con simuladores digitales y análisis de casos reales, y reservar las últimas dos semanas para práctica intensiva con el scanner cuando esté disponible.","Sustituir el módulo de Diagnóstico Electrónico por el de Mantenimiento Preventivo, que puede desarrollarse sin el scanner, y reprogramar el diagnóstico electrónico para el siguiente año cuando el equipo esté reparado.","Solicitar a los estudiantes que realicen las prácticas de diagnóstico en talleres automotrices de la comunidad donde sí haya scanner disponible, coordinando con los propietarios para que supervisen las prácticas fuera del horario escolar.","Desarrollar el módulo exclusivamente con contenido teórico durante las seis semanas de reparación y evaluar a los estudiantes mediante prueba escrita de conocimientos al finalizar, compensando la práctica no realizada con mayor profundidad conceptual."],
+"exp":"Usar simuladores y análisis de casos como andamiaje conceptual para aprovechar el tiempo sin equipo real, y reservar el tiempo disponible con el equipo para práctica intensiva, es la decisión que maximiza el aprendizaje en las condiciones disponibles. Sustituir el módulo o evaluarlo solo de forma teórica son respuestas que renuncian a los RA del módulo original."},
+
+// ─── ETP: FCT (8) ────────────────────────────────────────────────────────────
+{"cat":"ETP · FCT",
+"text":"El docente técnico responsable de la Formación en Centros de Trabajo de Gastronomía tiene 22 estudiantes distribuidos en 11 empresas del sector. Al realizar una visita de seguimiento, verifica que en tres empresas los estudiantes realizan exclusivamente tareas de limpieza y apoyo logístico, sin contacto con las áreas de producción culinaria contempladas en el convenio. Los tutores empresariales de esas tres empresas son figuras con peso en el sector y el politécnico tiene interés en mantener la relación institucional con ellos. ¿Cuál es la respuesta más adecuada del docente técnico?",
+"opts":["Comunicar formalmente a los tutores empresariales, con el respaldo del convenio firmado, que las actividades deben ajustarse a las unidades de competencia acordadas, y establecer un plan de mejora con plazos específicos antes de considerar la reubicación de los estudiantes.","Retirar inmediatamente a los tres estudiantes de esas empresas y reubicarlos en centros donde se garantice el cumplimiento del convenio, priorizando la calidad formativa sobre la relación institucional con los tutores.","Documentar la situación en el informe de seguimiento pero permitir que los estudiantes continúen en esas empresas durante el período restante para no afectar los vínculos institucionales, haciendo una anotación en su evaluación final.","Informar la situación a la dirección del politécnico para que sea la institución quien decida si interviene con las empresas o si acepta la situación como parte de los límites del contexto formativo disponible en la zona."],
+"exp":"El docente técnico tiene responsabilidad directa sobre la calidad de la FCT y debe actuar antes de escalar o reubicar: comunicar formalmente con respaldo en el convenio y establecer un plan de ajuste con la empresa es el primer paso, que protege tanto la formación del estudiante como la relación institucional con criterio pedagógico."},
+
+{"cat":"ETP · FCT",
+"text":"Un estudiante de sexto año del Bachillerato Técnico en Electrónica realiza su FCT en una empresa de mantenimiento de equipos. El tutor empresarial reporta que el estudiante tiene un nivel técnico sobresaliente pero que en dos ocasiones desconectó equipos sin seguir el protocolo de seguridad establecido, argumentando que 'así es más rápido'. El tutor pregunta al docente técnico si ese comportamiento afecta la evaluación del estudiante en la FCT. ¿Cuál es la respuesta más fundamentada?",
+"opts":["Sí, porque el incumplimiento de protocolos de seguridad es un Criterio de Evaluación explícito del módulo de FCT: la calificación debe reflejar tanto el desempeño técnico como la aplicación de normas de seguridad, y esa brecha debe ser atendida con un plan de mediación inmediato.","No necesariamente, porque el nivel técnico sobresaliente del estudiante compensa en la evaluación integral el incumplimiento puntual de protocolos, especialmente si los dos incidentes no generaron accidentes ni daños a los equipos.","El incumplimiento de protocolos solo afecta la evaluación si ocurre más de tres veces durante el módulo; dos episodios aislados deben registrarse en el expediente del estudiante pero no deben impactar la calificación final de la FCT.","La evaluación de la FCT es responsabilidad del tutor empresarial, quien tiene la autoridad para decidir si esos incidentes afectan o no la calificación del estudiante según sus propios estándares de la empresa."],
+"exp":"Los protocolos de seguridad son Criterios de Evaluación no negociables en ETP: la competencia técnica sin cumplimiento de normas de seguridad es un desempeño incompleto que el sector productivo rechazaría. El docente debe intervenir con un plan de mediación inmediato y registrar el impacto en la evaluación."},
+
+{"cat":"ETP · FCT",
+"text":"Durante el módulo de FCT de Servicios de Salud, el docente técnico recibe el reporte de una clínica indicando que la estudiante en práctica solicitó información médica de pacientes para un trabajo escolar sin autorización del médico responsable ni del paciente. La clínica exige explicaciones y considera suspender el convenio con el politécnico. ¿Cuál es la respuesta del docente técnico?",
+"opts":["Contactar a la clínica de forma inmediata para ofrecer explicaciones y compromisos concretos, conversar en privado con la estudiante sobre las implicaciones éticas y legales de su acción, diseñar un plan de seguimiento con mayor orientación ética para el resto de la FCT, y documentar el caso para el equipo de gestión.","Retirar a la estudiante de la clínica de inmediato y notificar a sus padres sobre el incidente, asegurando a la clínica que la situación no se repetirá y que la estudiante completará la FCT en un centro con menor exposición a información sensible.","Indicar a la estudiante que presente una disculpa formal por escrito a la clínica y explicarle que ese tipo de acceso a información de pacientes requiere protocolos que el politécnico le enseñará en el módulo siguiente.","Esperar a que la clínica tome su decisión sobre el convenio antes de intervenir con la estudiante, para no prejuzgar la situación con base únicamente en el reporte de una parte y garantizar que la estudiante tenga la oportunidad de presentar su versión."],
+"exp":"Un incidente ético en FCT de salud requiere respuesta inmediata en dos frentes: la institución afectada (comunicación y compromisos concretos) y la estudiante (comprensión de las implicaciones éticas y plan de seguimiento). Esperar la decisión de la clínica o reducirlo a una disculpa escrita no atiende la formación ética que la FCT debe garantizar."},
+
+{"cat":"ETP · FCT",
+"text":"Un estudiante de quinto año del Bachillerato Técnico en Administración y Comercio solicita al docente técnico que avale una FCT en la empresa familiar de sus padres. La empresa opera en el sector de servicios contables, que corresponde a la especialidad. El estudiante argumenta que aprenderá más porque sus padres le darán más libertad para practicar. ¿Qué consideraciones debe evaluar el docente técnico antes de aprobar o rechazar la solicitud?",
+"opts":["Verificar si la empresa cumple los criterios del convenio (tamaño, funciones disponibles, tutor designado diferente al familiar directo) y si puede garantizar una evaluación objetiva del desempeño del estudiante, condiciones que, de cumplirse, permitirían autorizar la FCT.","Rechazar la solicitud porque la FCT en empresa familiar presenta un conflicto de interés estructural que compromete la objetividad de la evaluación y el carácter formativo de la experiencia, independientemente de las condiciones de la empresa.","Aprobar la solicitud de forma provisional durante las primeras dos semanas y evaluar con el tutor empresarial si el estudiante está desarrollando las competencias esperadas, tomando la decisión definitiva en función de esa evaluación inicial.","Aprobar la solicitud si el estudiante presenta una carta de la empresa garantizando que recibirá el mismo trato que cualquier practicante externo, y si los padres firman un compromiso de objetividad en la evaluación del desempeño."],
+"exp":"La FCT en empresa familiar no es automáticamente inadecuada si se garantizan los criterios del convenio y la objetividad evaluativa. La verificación de esas condiciones (tutor independiente, funciones formativas reales) es el proceso correcto antes de aprobar o rechazar. El rechazo automático desconoce que el criterio es la calidad formativa, no el tipo de propiedad de la empresa."},
+
+{"cat":"ETP · FCT",
+"text":"El docente técnico de Mecánica Automotriz realiza el seguimiento de la FCT de sus estudiantes y observa que en dos de las empresas los estudiantes reciben tareas desafiantes y retroalimentación técnica continua, mientras que en las otras cuatro empresas los estudiantes están subutilizados y los tutores no les asignan tareas de la especialidad porque tienen miedo de que cometan errores con los clientes. ¿Cuál es la respuesta más adecuada del docente?",
+"opts":["Coordinar con los tutores de las cuatro empresas un plan de actividades progresivas que comience con tareas supervisadas de menor riesgo y avance hacia mayor responsabilidad técnica, modelando con ellos cómo estructurar la tutoría para reducir el riesgo sin eliminar el aprendizaje.","Reubicar a los estudiantes subutilizados en las dos empresas donde sí hay actividad formativa adecuada, aumentando el número de estudiantes por empresa hasta el límite que permita el convenio.","Diseñar para los estudiantes subutilizados un conjunto de tareas técnicas documentadas que puedan realizar de forma autónoma en las empresas durante el tiempo que no reciben asignaciones del tutor empresarial.","Comunicar a la dirección del politécnico que esas cuatro empresas no cumplen las condiciones del convenio y solicitar la suspensión de los convenios activos con ellas para el siguiente ciclo de FCT."],
+"exp":"El problema es de los tutores, no de las empresas: no saben estructurar la tutoría de forma progresiva. Capacitarlos con un plan de actividades escalonadas que reduce el riesgo mientras desarrolla competencias es la respuesta que preserva el vínculo institucional y convierte el miedo del tutor en recurso pedagógico."},
+
+{"cat":"ETP · FCT",
+"text":"Al revisar el informe de FCT de un estudiante de Refrigeración, el docente técnico detecta que el tutor empresarial le asignó la calificación máxima en todos los criterios, pero la narrativa descriptiva del informe indica que el estudiante 'realizó tareas básicas de apoyo, siempre bajo supervisión directa y sin resolver problemas de forma autónoma'. ¿Qué debe hacer el docente técnico?",
+"opts":["Conversar con el tutor empresarial para alinear su comprensión de los Criterios de Evaluación del módulo con las evidencias que la narrativa describe, y ajustar la calificación de forma conjunta para que refleje el nivel de desempeño real documentado.","Aceptar la calificación del tutor empresarial porque él tiene la autoridad evaluativa sobre el desempeño en el entorno de trabajo real y el docente técnico no estaba presente para observar directamente las situaciones descritas.","Reducir directamente la calificación del estudiante sin consultar al tutor, ya que la narrativa del informe no justifica los criterios máximos y el docente técnico tiene la responsabilidad final sobre la evaluación del módulo.","Solicitar al estudiante que elabore un informe complementario donde describa con sus propias palabras las tareas realizadas y los problemas resueltos de forma autónoma durante la FCT, como evidencia adicional para fundamentar la calificación."],
+"exp":"La calificación debe ser coherente con las evidencias documentadas. La solución correcta es la conversación con el tutor para alinear los criterios con lo que la narrativa realmente describe: una calificación máxima requiere evidencias de desempeño autónomo que la narrativa no muestra. El ajuste debe ser colaborativo, no unilateral."},
+
+{"cat":"ETP · FCT",
+"text":"Un estudiante de sexto año del Bachillerato Técnico en TIC que realiza su FCT en una empresa de desarrollo de software reporta al docente técnico que la empresa le exige firmar un acuerdo de confidencialidad que le impide documentar en su portafolio de FCT los proyectos en los que trabaja. Sin esa documentación, no puede cumplir los Criterios de Evaluación del módulo. ¿Cuál es la respuesta más adecuada?",
+"opts":["Coordinar con la empresa para acordar una forma de documentación que preserve la confidencialidad (proyectos con datos anonimizados, descripción de procesos sin revelar código propietario) y garantice al mismo tiempo las evidencias requeridas para la evaluación.","Eximir al estudiante del portafolio de documentación como requisito evaluativo en este caso específico, reconociendo que el acuerdo de confidencialidad es una condición legítima del entorno laboral real que el currículo debe respetar.","Reubicar al estudiante en una empresa que no exija acuerdos de confidencialidad, ya que esa condición es incompatible con los requisitos evaluativos del módulo de FCT y no puede resolverse mediante negociación.","Aceptar que el estudiante documente los aprendizajes técnicos en términos generales sin referencia a los proyectos específicos, y calificar el portafolio con ese nivel de especificidad reducida como evidencia válida del período de FCT."],
+"exp":"La confidencialidad empresarial y la documentación formativa son conciliables: proyectos anonimizados y descripciones de procesos sin datos propietarios permiten que el estudiante demuestre sus competencias sin violar el acuerdo. Esta negociación es parte de la responsabilidad del docente técnico como vínculo entre el politécnico y la empresa."},
+
+{"cat":"ETP · FCT",
+"text":"La directora de un politécnico propone al equipo de docentes técnicos modificar el sistema de evaluación de la FCT para que la calificación final sea asignada exclusivamente por el tutor empresarial, eliminando la participación del docente técnico en ese proceso, con el argumento de que el empleador es quien mejor conoce el desempeño real del estudiante. ¿Cuál es la respuesta pedagógica más adecuada del equipo de docentes?",
+"opts":["Señalar que la evaluación de la FCT requiere la participación del docente técnico porque él es quien puede articular las evidencias del desempeño en empresa con los Criterios de Evaluación del módulo: sin esa articulación, la FCT pierde su función formativa y se convierte solo en práctica laboral no evaluada curricularmente.","Apoyar la propuesta con la condición de que el docente técnico pueda revisar y validar las calificaciones del tutor empresarial antes de su registro oficial, actuando como filtro de calidad sin intervenir en el proceso evaluativo primario.","Rechazar la propuesta argumentando que los tutores empresariales no tienen formación pedagógica suficiente para evaluar competencias técnicas con los criterios establecidos en el currículo de la modalidad técnico-profesional.","Proponer que la propuesta se implemente de forma piloto en un subgrupo de empresas durante un período, evaluando sus resultados antes de extenderla a todos los estudiantes de la FCT."],
+"exp":"El docente técnico no es un supervisor externo de la FCT: es quien articula la experiencia en empresa con los Criterios de Evaluación del módulo. Delegar la evaluación completa al tutor empresarial desvincula la FCT del currículo y compromete la validez de la certificación. La evaluación conjunta, con roles diferenciados, es la estructura que da coherencia formativa a la FCT."},
+
+// ─── ETP: EVALUACIÓN TÉCNICA (8) ─────────────────────────────────────────────
+{"cat":"ETP · Evaluación",
+"text":"Al calificar las prácticas de taller del módulo de Plomería, el docente técnico ha establecido una rúbrica con cuatro criterios: procedimiento técnico correcto, uso de herramientas adecuado, tiempo de ejecución y calidad del producto terminado. Al revisar los resultados, observa que todos los estudiantes obtienen puntaje máximo en procedimiento y calidad, pero muy bajo en tiempo de ejecución. ¿Qué hipótesis pedagógica y qué decisión son más pertinentes?",
+"opts":["Los estudiantes dominan el 'qué hacer' pero no han desarrollado la fluidez técnica que reduce el tiempo sin sacrificar calidad: esto requiere más práctica deliberada de los mismos procedimientos, no de nuevos contenidos, diseñando actividades de repetición cronometrada con retroalimentación sobre eficiencia.","El criterio de tiempo de ejecución está mal calibrado en la rúbrica: si todos obtienen puntaje bajo en ese criterio, probablemente el tiempo establecido como estándar no es realista para estudiantes en formación y debe ajustarse al nivel de un técnico novato.","El bajo rendimiento en tiempo indica que las actividades de taller de semanas anteriores no tuvieron presión de tiempo suficiente: para los próximos módulos, todas las prácticas deben realizarse bajo condiciones cronometradas desde la primera sesión.","Los criterios de procedimiento y calidad tienen mayor peso formativo que el tiempo de ejecución en esta etapa: el docente debe ponderar el tiempo de forma menos significativa en la calificación final hasta que los procedimientos estén completamente automatizados."],
+"exp":"La brecha entre dominio procedimental y lentitud en ejecución es típica del aprendizaje técnico inicial: el estudiante sabe hacer pero no ha desarrollado automatización. La práctica deliberada con retroalimentación sobre eficiencia es la respuesta correcta; ajustar el estándar de tiempo o eliminarlo de la ponderación resuelve el síntoma sin desarrollar la competencia."},
+
+{"cat":"ETP · Evaluación",
+"text":"En el módulo de Diseño Gráfico del Bachillerato Técnico en TIC, el docente aplica una evaluación auténtica donde los estudiantes deben crear la identidad visual de un negocio real de la comunidad, con retroalimentación del propietario del negocio como parte del proceso evaluativo. Uno de los propietarios da una retroalimentación muy negativa a un diseño que el docente considera técnicamente sólido. ¿Cómo debe gestionar esta situación?",
+"opts":["Explicar al estudiante que en el diseño gráfico profesional la retroalimentación del cliente es un insumo de mejora, no una calificación: evaluar el trabajo con los criterios técnicos del módulo y enseñar al estudiante a integrar la perspectiva del cliente sin interpretar su opinión como juicio sobre su competencia.","Asignar al estudiante la máxima calificación técnica porque el diseño cumple los Criterios de Evaluación del módulo, e informar al propietario que su retroalimentación, aunque valiosa, no forma parte del proceso evaluativo formal del politécnico.","Rebajar la calificación del trabajo porque en una evaluación auténtica con cliente real, la satisfacción del cliente debe ser un componente de la calificación final, ya que ese es el estándar del sector profesional del diseño.","Pedir al estudiante que rediseñe el trabajo incorporando todas las observaciones del cliente antes de que el docente emita la calificación, ya que el propósito de la evaluación auténtica es que el producto final satisfaga al destinatario real."],
+"exp":"En una evaluación auténtica con cliente real, el docente evalúa la competencia técnica con los Criterios del módulo; la retroalimentación del cliente es un insumo formativo, no un componente de calificación. Enseñar al estudiante a procesar esa retroalimentación profesionalmente es el valor pedagógico añadido de la evaluación auténtica."},
+
+{"cat":"ETP · Evaluación",
+"text":"El docente técnico de Mecatrónica diseña una evaluación final del módulo donde cada estudiante debe diagnosticar y reparar un sistema con falla inducida por el docente. Durante la evaluación, un estudiante diagnostica correctamente la falla pero usa un procedimiento de reparación diferente al enseñado en clase, que también resulta funcional y seguro. ¿Cómo debe evaluarse este desempeño?",
+"opts":["Evaluar el procedimiento alternativo según si cumple los Criterios de Evaluación del módulo (diagnóstico correcto, solución funcional, seguridad, documentación) independientemente de si corresponde al procedimiento enseñado, ya que en el sector productivo hay múltiples soluciones válidas a un mismo problema técnico.","Penalizar el uso del procedimiento alternativo porque la evaluación mide el dominio de los procedimientos específicamente enseñados en el módulo, y el estudiante debía demostrar que los aprendió aunque existan otras soluciones válidas.","Evaluar al estudiante con la calificación del procedimiento enseñado y ofrecerle la oportunidad de repetir la evaluación usando el procedimiento correcto del módulo si desea mantener o mejorar su calificación.","Consultar con el coordinador técnico si el procedimiento alternativo está documentado como válido para la especialidad antes de tomar una decisión de calificación, para garantizar que la evaluación sea coherente con los estándares del sector."],
+"exp":"La evaluación de competencias en ETP mide el logro de los Resultados de Aprendizaje, no la reproducción exacta de procedimientos enseñados. Si la solución alternativa es técnicamente correcta, segura y documentada, cumple los Criterios de Evaluación del módulo. Penalizarla envía el mensaje incorrecto: que en técnica hay una sola forma de hacer las cosas."},
+
+{"cat":"ETP · Evaluación",
+"text":"El docente técnico de Refrigeración registra las calificaciones del módulo usando únicamente observaciones cualitativas como 'buen desempeño técnico', 'actitud positiva en taller', 'necesita mejorar la precisión'. Al cerrar el período, el sistema de registro exige calificaciones numéricas. ¿Cuál es el procedimiento correcto para esta situación?",
+"opts":["Diseñar una rúbrica con niveles de desempeño que traduzca las observaciones cualitativas a la escala numérica del registro oficial, articulando cada descriptor cualitativo con el rango numérico que le corresponde según los Criterios de Evaluación del módulo.","Asignar numéricamente la calificación que el docente considere que mejor representa la impresión general que le generó cada estudiante durante el módulo, usando el juicio profesional como herramienta de conversión de lo cualitativo a lo numérico.","Solicitar a la coordinación pedagógica que autorice el registro de calificaciones en formato descriptivo para los módulos técnicos, argumentando que la naturaleza competencial de la ETP no es compatible con la escala numérica del sistema de registro.","Pedir a los estudiantes que se autoevalúen numéricamente en una escala del 60 al 100, y usar el promedio entre la autoevaluación del estudiante y la impresión del docente como calificación final del módulo."],
+"exp":"Las observaciones cualitativas son válidas como insumo del proceso evaluativo, pero deben articularse con la escala numérica requerida a través de una rúbrica que haga explícita esa traducción. El juicio general sin rúbrica no es confiable ni comunicable; la escala numérica no contradice el enfoque competencial si está sustentada en descriptores de desempeño."},
+
+{"cat":"ETP · Evaluación",
+"text":"Al finalizar el módulo de Corte y Confección, la docente técnica califica los trabajos finales de los estudiantes mirando únicamente la prenda terminada como producto. Una colega observa que dos estudiantes obtuvieron prendas de alta calidad pero durante el proceso usaron atajos que incumplieron normas de seguridad y no siguieron la secuencia técnica establecida. ¿Qué problema revela esto y cuál es la solución?",
+"opts":["La evaluación centrada en el producto final ignora los Criterios de Evaluación que corresponden al proceso: la secuencia técnica, el cumplimiento de normas de seguridad y la organización del puesto de trabajo son competencias del módulo que deben evaluarse durante la ejecución, no inferirse del producto.","La colega tiene razón en señalar el problema, pero en ETP el producto es el indicador más válido de competencia: si la prenda cumple los estándares de calidad del sector, eso demuestra que el estudiante domina las competencias del módulo independientemente del proceso que siguió.","La solución es añadir a la rúbrica del producto final una sección de penalización automática si el docente observa incumplimientos de seguridad durante la evaluación, sin modificar la estructura de evaluación centrada en el producto terminado.","El incumplimiento de normas de seguridad debe gestionarse como un asunto disciplinario separado de la evaluación técnica, aplicando las consecuencias de convivencia establecidas en el reglamento del politécnico sin afectar la calificación del módulo."],
+"exp":"En ETP, los Criterios de Evaluación incluyen explícitamente el proceso de ejecución (secuencia técnica, seguridad, organización) además del producto. Un buen producto obtenido con proceso incorrecto demuestra habilidad manual pero no competencia técnica completa. La evaluación debe observar y registrar el proceso, no solo el resultado."},
+
+{"cat":"ETP · Evaluación",
+"text":"Al revisar las calificaciones del módulo de Panadería y Repostería, el docente técnico constata que un estudiante obtuvo 69 puntos, uno por debajo del mínimo aprobatorio de la especialidad. El estudiante tiene todas las demás asignaturas y módulos aprobados con promedios altos, y este es el único módulo en el que no alcanza el mínimo. Los padres solicitan una reunión para pedir que se redondee la nota. ¿Cuál es la respuesta más adecuada del docente?",
+"opts":["Explicar a la familia que en la modalidad técnico-profesional los módulos de especialidad deben aprobarse de forma independiente con la calificación mínima requerida, que no hay compensación posible con otros módulos, y orientar sobre los mecanismos de recuperación disponibles.","Redondear la calificación a 70 puntos como gesto pedagógico considerando el alto rendimiento del estudiante en el resto de los módulos, ya que un punto de diferencia no refleja una brecha real de competencia técnica en el área de panadería.","Revisar todos los trabajos del módulo para verificar si hubo algún error de calificación que pueda justify el ajuste de un punto, y si lo hay, corregirlo; si no lo hay, mantener la calificación y explicar el procedimiento de recuperación.","Proponer a la coordinación del politécnico que establezca un mecanismo de compensación para casos donde la diferencia respecto al mínimo sea de un solo punto, ya que la norma actual puede generar consecuencias desproporcionadas en situaciones límite."],
+"exp":"La calificación mínima de los módulos de especialidad en ETP es un estándar no negociable que protege la validez de la certificación técnica. El redondeo arbitrario compromete esa validez. Revisar si hubo error de calificación es procedente; si no hay error, el procedimiento de recuperación es el camino correcto y debe explicarse con claridad a la familia."},
+
+{"cat":"ETP · Evaluación",
+"text":"El docente técnico del módulo de Instalaciones Eléctricas quiere implementar la coevaluación entre estudiantes durante las prácticas de taller. La primera sesión produce resultados donde los estudiantes se dan calificaciones máximas entre sí sin justificación técnica. ¿Qué falla en el diseño de la coevaluación y cómo corregirla?",
+"opts":["Los estudiantes no tienen criterios técnicos claros para evaluar el trabajo de sus pares: la coevaluación en ETP requiere que los evaluadores conozcan los Criterios del módulo con suficiente precisión para observar y juzgar el desempeño técnico, lo que implica calibración previa con ejemplos de distintos niveles.","La coevaluación entre pares no es adecuada para contextos de taller técnico porque los estudiantes no tienen la formación técnica suficiente para evaluar con objetividad el desempeño de sus compañeros en una especialidad que están aprendiendo simultáneamente.","La solución es asignar a la coevaluación un peso mínimo en la calificación final (no más del 5%) para que los estudiantes no tengan incentivo de inflar las notas de sus pares, manteniendo la mayor parte de la calificación bajo control del docente.","El problema está en que la coevaluación se aplicó sin previo aviso: si los estudiantes hubieran sabido desde el inicio del módulo que serían coevaluados por sus compañeros, habrían prestado más atención al desempeño técnico de los demás durante las prácticas."],
+"exp":"La coevaluación entre técnicos en formación es válida y valiosa si los evaluadores conocen los criterios de calidad con suficiente precisión. La calibración con ejemplos de distintos niveles de desempeño desarrolla el criterio técnico necesario para que la coevaluación sea un proceso formativo genuino, no un intercambio de calificaciones máximas por solidaridad."},
+
+{"cat":"ETP · Evaluación",
+"text":"El coordinador pedagógico de un politécnico propone estandarizar la evaluación de todos los módulos técnicos usando exclusivamente pruebas escritas de conocimiento porque son más fáciles de calificar, comparar entre secciones y defender ante revisiones institucionales. El equipo de docentes técnicos debe responder a esta propuesta. ¿Cuál es la postura más fundamentada?",
+"opts":["Señalar que las pruebas escritas pueden evaluar conocimiento declarativo pero no competencias de desempeño, que son el objeto de la modalidad: estandarizar solo la forma escrita comprometería la validez de la evaluación en ETP y desconectaría la calificación de lo que el sector productivo puede verificar en un egresado.","Aceptar la propuesta para los componentes conceptuales del módulo y mantener la evaluación práctica de taller de forma complementaria, diseñando un sistema híbrido que equilibre la facilidad de comparación con la validez del desempeño técnico.","Rechazar la propuesta argumentando que las pruebas escritas no tienen ningún lugar en la evaluación de la ETP, ya que la modalidad es exclusivamente práctica y cualquier componente escrito distorsiona la naturaleza de la formación técnica.","Proponer que la decisión sea tomada por el Ministerio de Educación a través de sus instancias técnicas, ya que una modificación en los sistemas de evaluación de los módulos técnicos requiere respaldo normativo superior al de la coordinación del politécnico."],
+"exp":"La evaluación en ETP debe ser coherente con sus Resultados de Aprendizaje, que son competencias de desempeño observables. Las pruebas escritas son válidas para componentes conceptuales pero insuficientes como único instrumento de una modalidad orientada al hacer técnico. La postura correcta señala esa limitación con fundamento pedagógico, no rechaza toda forma escrita ni delega la decisión."},
+
+// ─── ETP: CONVIVENCIA Y SEGURIDAD (6) ────────────────────────────────────────
+{"cat":"ETP · Gestión del taller",
+"text":"Durante una práctica de soldadura en el módulo de Metalmecánica, el docente técnico detecta que un estudiante trabaja sin la careta de protección facial porque dice que le resulta incómoda y que 'nunca le ha pasado nada'. Es la tercera vez que ocurre en el mismo módulo, a pesar de advertencias previas. El resto del grupo observa la reacción del docente. ¿Cuál es la respuesta más adecuada?",
+"opts":["Detener inmediatamente la práctica de ese estudiante, documentar el tercer incumplimiento como indicador negativo en su evaluación de actitud profesional, explicar al grupo entero las consecuencias reales de una lesión por soldadura sin protección, y reanudar la práctica solo cuando el estudiante porte el equipo correctamente.","Excluir al estudiante del taller durante esa sesión y registrar la ausencia como consecuencia disciplinaria del incumplimiento, sin interrumpir la práctica del resto del grupo que sí cumple con las normas de seguridad establecidas.","Llamar a los padres del estudiante para informarles del patrón de incumplimiento y solicitar que refuercen en el hogar la importancia de las normas de seguridad, dado que las advertencias del docente no han producido el cambio esperado.","Permitir que el estudiante continúe la práctica con la careta puesta en un lugar visible pero sin usarla, como concesión temporal mientras el docente gestiona con la dirección del centro una medida más formal para el patrón de incumplimiento."],
+"exp":"La seguridad en taller es no negociable y su incumplimiento reiterado debe tener consecuencias evaluativas concretas y visibles para el grupo. Detener al estudiante, documentar el impacto en la evaluación de actitud profesional y usar el momento como enseñanza colectiva sobre riesgos reales es la respuesta que combina rigor pedagógico, seguridad y formación profesional."},
+
+{"cat":"ETP · Gestión del taller",
+"text":"En el taller de Refrigeración, el docente técnico organiza equipos de cuatro estudiantes para la práctica de instalación de un sistema de climatización. Observa que en todos los equipos las estudiantes mujeres (el 30% del grupo) terminan realizando las tareas de documentación y asistencia, mientras los hombres asumen las tareas de instalación técnica directa. Nadie asignó explícitamente esos roles. ¿Cuál es la respuesta pedagógica más fundamentada?",
+"opts":["Implementar un sistema de roles rotativos con responsabilidades técnicas definidas que garantice que todos los estudiantes, independientemente del género, practiquen todas las competencias del módulo en distintas sesiones, haciendo explícita la razón pedagógica y profesional de esa rotación.","Hablar con el grupo sobre la importancia de la equidad de género en el sector técnico y pedirles que de forma voluntaria redistribuyan los roles durante la práctica actual, generando conciencia sobre el patrón sin imponer una restructuración desde afuera.","Mantener la dinámica actual si los productos de los equipos son técnicamente correctos, ya que la distribución espontánea de roles puede reflejar las fortalezas y preferencias naturales de los estudiantes que el docente no debe ignorar.","Registrar la situación como observación de contexto y abordar el tema de género en el sector técnico como contenido explícito en la próxima sesión teórica, separando la reflexión sobre equidad de la práctica técnica en curso."],
+"exp":"Los roles de género implícitos en el taller son un problema de diseño que debe resolverse estructuralmente desde la planificación, no verbalmente ni después. La rotación de roles técnicos garantiza que todas las competencias del módulo sean practicadas por todos los estudiantes, y hace visible la expectativa pedagógica de equidad sin depender de la buena voluntad espontánea."},
+
+{"cat":"ETP · Gestión del taller",
+"text":"En el módulo de Gastronomía, dos estudiantes tienen un conflicto personal que comienza a manifestarse durante las prácticas de taller: uno de ellos deliberadamente no comparte los implementos de cocina con el otro y hace comentarios sarcásticos que deterioran el clima del taller. La situación lleva tres semanas sin resolverse. ¿Cuál es la respuesta pedagógica más adecuada del docente técnico?",
+"opts":["Intervenir directamente con una mediación privada entre los dos estudiantes, establecer acuerdos de convivencia en el taller con seguimiento documentado, e incorporar la colaboración profesional como criterio explícito de evaluación actitudinal del módulo si aún no lo estaba.","Reorganizar los equipos de trabajo para que los dos estudiantes no compartan el mismo grupo durante las prácticas, eliminando el contacto directo como medida inmediata para que el conflicto no siga afectando el clima del taller.","Derivar el caso al departamento de orientación del centro y esperar su intervención antes de actuar en el taller, ya que los conflictos interpersonales entre estudiantes están fuera del ámbito de responsabilidad del docente técnico de la especialidad.","Comunicar a ambos estudiantes que si el conflicto afecta nuevamente el desarrollo de la práctica, serán excluidos de la sesión y la ausencia será registrada como injustificada, estableciendo así una consecuencia clara que disuada la conducta."],
+"exp":"Un conflicto que lleva tres semanas sin resolución y afecta el clima del taller requiere mediación directa del docente y criterios evaluativos explícitos sobre conducta profesional. Reorganizar los grupos sin mediar el conflicto no lo resuelve; derivar sin actuar es renunciar a la responsabilidad pedagógica del docente técnico sobre la dinámica del taller."},
+
+{"cat":"ETP · Gestión del taller",
+"text":"El docente de Instalaciones Sanitarias descubre que varios estudiantes han estado tomando fotografías del taller y de los trabajos de sus compañeros durante las prácticas sin su autorización, y las han publicado en redes sociales con comentarios irónicos sobre la calidad de los trabajos de algunos compañeros. Los estudiantes fotografiados expresan incomodidad y vergüenza. ¿Cómo debe gestionar el docente esta situación?",
+"opts":["Abordar la situación en dos niveles: con los estudiantes que publicaron (sobre consentimiento, privacidad y conducta profesional digital) y con el grupo completo (estableciendo normas claras de uso de dispositivos en el taller), y gestionar el impacto emocional con los estudiantes afectados activando el equipo de orientación.","Solicitar a los estudiantes que publicaron las fotografías que las eliminen de redes sociales de forma inmediata, registrar el incidente en el expediente de convivencia del centro y no abordar el tema con el resto del grupo para no amplificar la situación.","Implementar una norma de prohibición total de dispositivos electrónicos en el taller para todas las sesiones futuras, comunicándola a las familias como medida preventiva ante el uso inapropiado detectado.","Derivar el caso a la dirección del centro y al departamento de orientación sin intervención directa del docente, ya que el incidente involucra redes sociales y privacidad digital, ámbitos que requieren gestión institucional especializada."],
+"exp":"El incidente tiene dos dimensiones que requieren respuesta paralela: la formación ética sobre privacidad y conducta profesional digital (responsabilidad del docente), y el bienestar de los estudiantes afectados (que activa al equipo de orientación). La prohibición de dispositivos es una medida preventiva adicional válida, pero no reemplaza la formación ética."},
+
+{"cat":"ETP · Gestión del taller",
+"text":"El docente técnico de Electricidad Industrial observa que un subgrupo de estudiantes ha desarrollado un método de trabajo en taller que es más rápido que el procedimiento oficial pero que el docente no reconoce como seguro, aunque tampoco puede identificar un riesgo específico inmediato. Los estudiantes argumentan que lo vieron en YouTube y que en la industria 'se hace así'. ¿Cuál es la respuesta más adecuada?",
+"opts":["Suspender el uso del procedimiento alternativo hasta verificar su validez técnica con fuentes especializadas o un técnico del sector, y usar el incidente como oportunidad para enseñar al grupo los criterios de evaluación de procedimientos técnicos alternativos desde el punto de vista de la seguridad industrial.","Permitir que los estudiantes continúen con el procedimiento alternativo si produce resultados correctos, ya que en el sector eléctrico industrial la eficiencia es valorada y el docente no tiene evidencia de un riesgo real que justifique prohibirlo.","Prohibir cualquier procedimiento que no esté en el manual técnico del módulo, independientemente de su validez, para garantizar que los estudiantes aprendan los estándares oficiales antes de adaptar procedimientos de fuentes no verificadas.","Organizar una sesión de debate técnico donde los estudiantes presenten sus fuentes y el docente presente el procedimiento oficial, dejando al grupo que decida cuál usar en el resto del módulo como ejercicio de pensamiento crítico técnico."],
+"exp":"Ante un procedimiento alternativo cuya seguridad no puede verificarse inmediatamente, suspender su uso y verificar con fuentes especializadas es la respuesta correcta. El incidente además ofrece una oportunidad formativa de alto valor: enseñar cómo se evalúa la validez técnica y la seguridad de procedimientos alternativos, competencia esencial del técnico profesional."},
+
+{"cat":"ETP · Gestión del taller",
+"text":"En el taller de Mecánica Automotriz, un estudiante de sexto año lleva tres semanas mostrando un nivel de ejecución muy por debajo de lo esperado para su nivel: olvida procedimientos básicos aprendidos en cuarto año, comete errores que no cometía antes y parece desconcentrado. El docente técnico conoce al estudiante desde cuarto año y este comportamiento es completamente nuevo. ¿Cuál es la respuesta más adecuada?",
+"opts":["Hablar en privado con el estudiante desde una postura de interés genuino, sin presuponer causas, y si la conversación revela una situación personal que lo afecta, activar el acompañamiento del equipo de orientación y ajustar temporalmente las exigencias del taller con un plan de seguimiento.","Registrar el descenso de rendimiento como indicador de falta de preparación y comunicárselo formalmente a los padres, solicitando que refuercen en casa la preparación técnica del estudiante para las prácticas del módulo.","Aplicar una evaluación técnica diagnóstica para verificar si los conceptos aprendidos en cuarto año siguen disponibles, y a partir de esos resultados diseñar un plan de refuerzo técnico que recupere las competencias no consolidadas.","Observar la situación durante dos o tres semanas más antes de intervenir, ya que los descensos temporales de rendimiento son comunes en el nivel de sexto año por el estrés del período de conclusión del bachillerato técnico."],
+"exp":"Un cambio brusco de rendimiento en un estudiante conocido es una señal que va más allá de lo técnico. La prioridad es la conversación privada desde el cuidado, no el registro del descenso ni el diagnóstico técnico como primera respuesta. Si hay una situación personal, el acompañamiento de orientación es la respuesta; si es técnica, el plan de refuerzo viene después de la conversación."},
+
+// ─── ETP: ASISTENCIA, CALIFICACIÓN Y NORMATIVA (6) ───────────────────────────
+{"cat":"ETP · Normativa",
+"text":"Al cerrar el segundo período, el docente técnico verifica que un estudiante de cuarto año del Bachillerato Técnico en Gastronomía tiene 78% de asistencia al taller (por debajo del 80% requerido), pero todas sus inasistencias están justificadas con documentos médicos por una condición de salud crónica. El estudiante tiene excelente rendimiento técnico en las sesiones a las que asiste. ¿Cuál es el procedimiento correcto?",
+"opts":["Notificar al equipo de gestión del politécnico la situación para que se evalúe institucionalmente si la condición de salud del estudiante justifica una medida de apoyo especial, y documentar el caso para que la decisión sea institucional y no unilateral del docente.","Evaluar al estudiante normalmente con base en su desempeño en las sesiones asistidas, ya que todas sus inasistencias están documentadas médicamente y el porcentaje del 80% no aplica cuando las ausencias son por razones de salud debidamente justificadas.","Aplicar la norma del 80% sin excepción porque el requisito de presencialidad en el taller existe independientemente de la causa de las ausencias, y el estudiante debe planificar su recuperación de las horas perdidas en el siguiente período.","Solicitar a los padres del estudiante que evalúen con el médico la posibilidad de reducir las ausencias durante los módulos prácticos más críticos del período, para garantizar que el estudiante pueda cumplir el mínimo de presencialidad requerido."],
+"exp":"Una condición de salud crónica con justificación documentada que genera inasistencias sistemáticas requiere respuesta institucional, no solo aplicación mecánica de la norma. La evaluación conjunta con el equipo de gestión permite determinar si aplica algún mecanismo de apoyo especial, garantizando que la norma sirva a su propósito formativo y no se convierta en un obstáculo para un estudiante con condición de salud documentada."},
+
+{"cat":"ETP · Normativa",
+"text":"Un estudiante de quinto año del Bachillerato Técnico en TIC aprueba todos los módulos de especialidad con promedios superiores a 85 puntos, pero reprueba la asignatura de Lengua Española del componente de formación general con 55 puntos. Solicita al coordinador que le certifiquen el título de Bachiller Técnico porque considera que lo reprobado no es de su especialidad. ¿Cuál es la respuesta correcta?",
+"opts":["Explicar al estudiante que el Bachillerato Técnico incluye tanto módulos de especialidad como asignaturas del componente de formación general, y que ambos deben aprobarse para obtener la certificación del título: la asignatura de Lengua Española reprobada impide la graduación hasta que sea aprobada.","Procesar la certificación del título técnico de la especialidad de TIC de forma independiente de las asignaturas del componente general, ya que son ámbitos formativos distintos que el sistema puede certificar por separado según las necesidades del estudiante.","Certificar al estudiante provisionalmente como Técnico en Tecnologías de la Información mientras regulariza la asignatura de Lengua Española, de modo que pueda insertarse laboralmente sin que una sola asignatura retrase toda su certificación.","Evaluar si Lengua Española tiene peso curricular suficiente como para impedir la graduación de un estudiante con alto rendimiento en la especialidad, y elevar una consulta a las autoridades educativas para que decidan caso a caso."],
+"exp":"El Bachillerato Técnico es un título integral que incluye formación especializada y formación general. Ambos componentes deben aprobarse para obtener la certificación: no existe separación entre el título técnico y el bachillerato académico en la estructura del plan de estudios. La asignatura reprobada debe regularizarse a través de los mecanismos disponibles."},
+
+{"cat":"ETP · Normativa",
+"text":"El docente técnico de Panadería y Repostería recibe la notificación de que un estudiante ha acumulado dos inasistencias consecutivas al taller en la misma semana, sin justificación. Al investigar, el docente se entera informalmente por compañeros que el estudiante tuvo que trabajar esos días para ayudar a sus padres con una emergencia económica familiar. ¿Cuál es la respuesta más adecuada del docente?",
+"opts":["Notificar por escrito al equipo de gestión del politécnico según el protocolo establecido para activar el equipo multidisciplinar, compartiendo también la información sobre la situación familiar para que la intervención aborde tanto la asistencia como el contexto socioeconómico.","Conversar en privado con el estudiante para validar la información sobre la situación familiar y, si se confirma, aceptar las ausencias como justificadas de forma retrospectiva, evitando que la emergencia económica tenga consecuencias académicas formales.","Registrar las ausencias como injustificadas en el sistema y comunicar formalmente a los padres el incumplimiento de asistencia, sin hacer referencia a la situación económica familiar para no comprometer la privacidad del estudiante.","Dar al estudiante la semana siguiente para que presente documentación que respalde la emergencia familiar, y en función de si puede aportar esa evidencia, decidir si las ausencias se registran como justificadas o injustificadas."],
+"exp":"El protocolo de dos inasistencias consecutivas activa el equipo multidisciplinar, cuyo propósito es precisamente investigar las causas sociofamiliares y diseñar respuestas integrales. La información sobre la situación económica es exactamente el tipo de contexto que ese equipo necesita para actuar de forma pertinente, no solo registrar la ausencia."},
+
+{"cat":"ETP · Normativa",
+"text":"Al revisar las planificaciones del Bachillerato Técnico en Servicios de Salud, el coordinador pedagógico detecta que varios docentes de los módulos de especialidad han incorporado en sus secuencias actividades de observación clínica en hospitales sin que existan convenios formalizados con esas instituciones. Los docentes argumentan que los hospitales los conocen y no les han puesto obstáculos. ¿Cuál es la respuesta institucional más adecuada?",
+"opts":["Suspender las actividades de observación clínica no formalizadas e iniciar el proceso de firma de convenios con las instituciones de salud, garantizando que cuando se retomen, existan los marcos legales y pedagógicos que protegen tanto a los estudiantes como al politécnico.","Regularizar la situación enviando a los hospitales una carta de intención del politécnico que formalice el reconocimiento de las visitas ya realizadas, sin necesidad de un convenio completo si el hospital no lo exige explícitamente.","Permitir que las actividades continúen mientras se gestionan los convenios, ya que interrumpirlas afectaría la continuidad del aprendizaje de los estudiantes que ya han iniciado las observaciones en las instituciones de salud.","Evaluar caso por caso si la relación de los docentes con los hospitales es suficientemente sólida como para garantizar la seguridad de los estudiantes, y formalizar convenios solo con las instituciones donde esa relación sea más incierta."],
+"exp":"Las actividades con estudiantes en instituciones externas requieren convenios formalizados que protegen legalmente a los estudiantes, al politécnico y a las instituciones receptoras. La informalidad, aunque funcionalmente viable, deja a todos desprotegidos ante cualquier incidente. Suspender y formalizar es la respuesta que prioriza la protección sobre la conveniencia."},
+
+{"cat":"ETP · Normativa",
+"text":"Un estudiante del Bachillerato Técnico en Administración presenta al coordinador una solicitud de reconocimiento de créditos de un curso de contabilidad completado en una academia privada, argumentando que los contenidos son idénticos a los del módulo de Contabilidad General del plan de estudios. Solicita ser eximido del módulo. ¿Cuál es el proceso correcto?",
+"opts":["Verificar si el curso de la academia privada fue acreditado por la autoridad educativa correspondiente y si sus contenidos y evidencias de aprendizaje corresponden a los Resultados de Aprendizaje del módulo, antes de tomar cualquier decisión sobre la exención.","Rechazar la solicitud porque los módulos del Bachillerato Técnico solo pueden ser acreditados mediante estudios realizados en instituciones del sistema educativo oficial, no en academias privada que no forman parte de la estructura del plan de estudios.","Aprobar la exención si el estudiante puede demostrar mediante una evaluación diagnóstica del módulo que domina los contenidos, independientemente de dónde los aprendió, ya que lo relevante es el dominio, no la institución de origen.","Elevar la solicitud al Ministerio de Educación para que sea la autoridad competente quien determine si el curso privado puede ser reconocido como equivalente al módulo oficial del plan de estudios del Bachillerato Técnico."],
+"exp":"El reconocimiento de aprendizajes previos requiere verificación tanto de la acreditación de la institución como de la correspondencia entre sus contenidos y los Resultados de Aprendizaje del módulo. Una evaluación diagnóstica puede ser parte del proceso, pero no el único criterio: la trayectoria institucional también forma parte de la validez del reconocimiento."},
+
+{"cat":"ETP · Normativa",
+"text":"El docente técnico de Electrónica Industrial descubre que un colega de otra especialidad ha estado prestando a los estudiantes de su módulo los equipos del taller de Electrónica sin su conocimiento ni autorización, afectando la disponibilidad de esos equipos para las prácticas planificadas. ¿Cuál es la respuesta más adecuada del docente?",
+"opts":["Conversar directamente con el colega para establecer un protocolo de uso compartido de equipos que garantice la disponibilidad para las prácticas programadas de ambas especialidades, y comunicar el acuerdo a la coordinación para que quede documentado.","Reportar el incidente a la dirección del politécnico como uso no autorizado de recursos del taller, solicitando que se apliquen las medidas disciplinarias correspondientes al colega que accedió a los equipos sin permiso.","Poner un sistema de registro de préstamos en el almacén del taller que exija la firma del docente titular de los equipos para cualquier préstamo entre especialidades, implementándolo de forma unilateral para prevenir futuros incidentes.","Aceptar la situación como práctica informal de colaboración entre especialidades y proponer en la próxima reunión de docentes técnicos la creación de un reglamento formal de uso compartido de equipos entre todos los talleres del politécnico."],
+"exp":"El primer paso es la conversación directa con el colega para establecer un protocolo que funcione para ambos y proteja la disponibilidad de los equipos para las prácticas planificadas. Reportar directamente a la dirección sin antes conversar puede dañar la relación sin necesidad; implementar controles unilateralmente sin coordinación puede generar más conflicto."},
+
+// ─── SECUNDARIA (10) ─────────────────────────────────────────────────────────
+{"cat":"Secundaria",
+"text":"En un curso de cuarto grado de secundaria se evidencia una marcada diversidad en los ritmos y estilos de aprendizaje. Un estudiante presenta diagnóstico de TDAH, con dificultades para mantener la atención sostenida y regular su conducta durante actividades prolongadas. Otra estudiante se encuentra en proceso de evaluación psicopedagógica por posibles trastornos del lenguaje, con dificultades en la comprensión de instrucciones escritas y en la producción oral. El docente manifiesta preocupación porque, a pesar de realizar adecuaciones metodológicas generales, no logra garantizar la participación y el progreso académico de ambos estudiantes sin descuidar al resto del grupo. Solicita el acompañamiento del dinamizador TIC para integrar recursos tecnológicos que permitan diversificar la enseñanza, personalizar las actividades y ajustar los procesos de evaluación. ¿Qué orientaciones técnico-pedagógicas debería recomendar el dinamizador TIC para apoyar al docente en el diseño de estrategias inclusivas mediadas por tecnología, que favorezcan la participación, la accesibilidad curricular y la evaluación formativa de todos los estudiantes?",
+"opts":["Recomendar herramientas digitales que permitan adaptar las actividades y ofrecer retroalimentación diferenciada: para el estudiante con TDAH, plataformas con actividades segmentadas, temporizadores visuales y pausas activas; para la estudiante con posibles trastornos del lenguaje, recursos de texto a voz, instrucciones en audio y formatos alternativos de respuesta.","Recomendar que se reduzca la cantidad de actividades digitales para los estudiantes con dificultades, con el fin de evitar frustraciones o desmotivación causadas por la complejidad de las interfaces tecnológicas que aún no dominan completamente.","Aconsejar centrar el uso de recursos tecnológicos solo en los estudiantes con necesidades especiales, para optimizar el tiempo y la atención del maestro hacia los casos que más lo requieren durante el horario de clase.","Sugerir el uso de una única plataforma para toda la clase, garantizando la coherencia en las tareas y la evaluación de los aprendizajes para que el docente pueda comparar el desempeño de todos los estudiantes con los mismos criterios e instrumentos."],
+"exp":"El dinamizador TIC debe recomendar herramientas que respondan específicamente a las necesidades de cada estudiante: el TDAH requiere segmentación de tareas y apoyos de autorregulación; los posibles trastornos del lenguaje requieren acceso multimodal a la información. Reducir las TIC para quienes más necesitan apoyo o centralizarlas en una sola plataforma sin diferenciación va en contra del propósito inclusivo del acompañamiento tecnológico."},
+
+{"cat":"Secundaria",
+"text":"Un docente de Lengua Española de tercer año de secundaria detecta que su grupo tiene un patrón sistemático: en las actividades orales (debates, exposiciones, discusiones) el nivel de participación y la calidad del pensamiento son notablemente más altos que en las actividades escritas equivalentes. Los mismos estudiantes que formulan argumentos complejos oralmente producen textos escritos con organización superficial y desarrollo de ideas pobre. El docente lleva dos períodos observando este patrón sin lograr revertirlo con más práctica de escritura. ¿Cuál es la hipótesis pedagógica más fundamentada sobre este patrón y la estrategia más adecuada?",
+"opts":["El pensamiento está disponible pero el proceso de escritura consume recursos cognitivos que lo opacan: la estrategia es usar la oralidad como andamiaje de la escritura (dictado propio, transcripción de argumentos orales, escritura dialogada) para que el estudiante transfiera la complejidad que ya tiene en su expresión oral al texto escrito.","El patrón indica que los estudiantes tienen mayor inteligencia verbal-lingüística en la dimensión oral que en la escrita, y que la evaluación de la asignatura debería reequilibrar el peso entre ambas modalidades para no penalizar una forma legítima de expresión del pensamiento.","La brecha entre oralidad y escritura es normal en tercero de secundaria: con más práctica de escritura a lo largo del año, la complejidad oral se transferirá de forma natural al texto escrito cuando los estudiantes desarrollen mayor automatización del proceso de escritura.","El problema está en que las actividades orales son colaborativas y las escritas son individuales: si las actividades de escritura se diseñaran también de forma colaborativa, la calidad del pensamiento colectivo se manifestaría en los textos con la misma riqueza que en los debates."],
+"exp":"La brecha entre oralidad y escritura refleja que el proceso de escritura consume recursos cognitivos que compiten con el pensamiento. Usar la oralidad como andamiaje de la escritura transfiere el pensamiento ya disponible al texto sin la carga de generarlo y escribirlo simultáneamente. Más práctica de escritura sin cambiar la estrategia reproduce el mismo patrón."},
+
+{"cat":"Secundaria",
+"text":"Al iniciar el año escolar, el docente de Ciencias Naturales de quinto año aplica una evaluación diagnóstica sobre ecosistemas y obtiene respuestas que revelan tres tipos de concepciones: un grupo con comprensión científica básica correcta, un grupo con conocimiento parcial mezclado con concepciones erróneas, y un grupo cuyas respuestas evidencian concepciones completamente alejadas del modelo científico pero internamente coherentes y basadas en su experiencia cotidiana. ¿Cuál es la respuesta pedagógica más adecuada para el tercer grupo?",
+"opts":["Diseñar situaciones donde las concepciones del tercer grupo sean aplicadas a fenómenos observables que no puedan explicarse con esos modelos, generando el conflicto cognitivo que abre la puerta al modelo científico, sin decirles que están equivocados sino mostrándoles dónde su modelo falla.","Corregir directamente las concepciones erróneas en las primeras sesiones de la unidad, usando la autoridad científica del docente y fuentes expertas para reemplazar los modelos incorrectos por la información científica válida del nivel.","Partir de las concepciones del tercer grupo como punto de entrada a la unidad, pidiéndoles que las compartan con el resto del grupo como perspectivas alternativas válidas que enriquecen la discusión científica desde distintas experiencias culturales.","Diferenciar las actividades de las primeras semanas para que el tercer grupo trabaje con contenidos más básicos que corrijan sus concepciones erróneas antes de integrarse a la secuencia común de la unidad con los otros dos grupos."],
+"exp":"Las concepciones internamente coherentes basadas en la experiencia son las más resistentes al cambio: no se modifican con corrección directa (que activa defensividad) sino con conflicto cognitivo diseñado que muestra donde el modelo propio no puede explicar algo observable. Ese es el mecanismo del cambio conceptual: el modelo falla ante la evidencia, no ante la autoridad del docente."},
+
+{"cat":"Secundaria",
+"text":"Un docente de Historia de cuarto año implementa por primera vez el aprendizaje basado en problemas con una pregunta central: '¿Por qué fracasó la primera república dominicana?'. Al revisar los trabajos, constata que todos los grupos convergen en las mismas tres causas y que ninguno contradice a otro ni propone interpretaciones divergentes. El docente esperaba debates historiográficos. ¿Qué falla en el diseño del problema y cómo debería mejorarse?",
+"opts":["El problema tiene una respuesta bien conocida en los libros de texto de referencia: cuando la respuesta es fácilmente accesible, los grupos convergen en lugar de divergir. El diseño debe generar genuina incertidumbre historiográfica usando fuentes primarias que permitan múltiples interpretaciones igualmente sustentadas.","El problema fue demasiado amplio: 'el fracaso de la primera república' abarca tantos factores que los estudiantes seleccionan los más obvios. Un problema más acotado sobre una causa específica produciría mayor profundidad de análisis en cada grupo.","La convergencia indica que los estudiantes no tienen suficiente conocimiento histórico del período para generar interpretaciones divergentes: antes de implementar el ABP, debería completarse la instrucción directa sobre la primera república para que los grupos tengan la base necesaria.","El problema es que todos los grupos usaron las mismas fuentes bibliográficas: si el docente asigna fuentes distintas a cada grupo, los diferentes corpus documentales generarán naturalmente perspectivas historiográficas distintas."],
+"exp":"Un problema con respuesta conocida y accesible no genera pensamiento divergente; reproduce la búsqueda de la respuesta correcta en formato ABP. El problema historiográfico genuino requiere fuentes primarias que permitan interpretaciones igualmente válidas pero distintas. El conflicto epistemológico entre fuentes es lo que genera el debate, no la amplitud ni la restricción del tema."},
+
+{"cat":"Secundaria",
+"text":"Un docente de Matemáticas de quinto año observa que cuando plantea problemas de aplicación a situaciones reales, los estudiantes primero identifican la fórmula que creen que debe usarse y luego fuerzan los datos del problema para que encajen en esa fórmula, en lugar de analizar la situación y determinar qué herramienta matemática es apropiada. Este patrón produce errores sistemáticos en los problemas más complejos. ¿Cuál es la causa más probable de este patrón y cuál es la estrategia pedagógica más adecuada para revertirlo?",
+"opts":["Los estudiantes aprendieron Matemáticas como una secuencia de fórmulas organizadas por temas, por lo que ante un problema buscan la fórmula del tema actual. La estrategia es diseñar problemas mezclados donde no se sepa de antemano qué herramienta se necesita, y hacer del análisis de la situación el primer paso explícito y evaluado del proceso de resolución.","El problema está en que los estudiantes no dominan suficientemente las fórmulas que usan: si las hubieran practicado más, sabrían cuándo aplicar cada una sin forzar los datos. La solución es más práctica de ejercicios por tipo de problema antes de pasar a la aplicación.","Los problemas de aplicación que el docente diseña son demasiado complejos para el nivel: si comenzara con problemas de aplicación más simples donde la relación entre la situación y la fórmula es más directa, los estudiantes desarrollarían la habilidad de forma más gradual.","El patrón es propio del nivel de desarrollo cognitivo de quinto año de secundaria: los estudiantes aún no han desarrollado el pensamiento abstracto suficiente para analizar situaciones antes de aplicar procedimientos matemáticos sin una guía que les indique la fórmula a usar."],
+"exp":"Buscar la fórmula antes de leer el problema es el resultado de haber aprendido Matemáticas como un catálogo de herramientas organizadas por tema. La solución es diseñar problemas mixtos donde el análisis de la situación sea el primer paso evaluado y donde ninguna fórmula sea 'la del tema actual'. Eso desarrolla el razonamiento matemático, que es diferente al dominio procedimental."},
+
+{"cat":"Secundaria",
+"text":"El docente de Ciencias Sociales de segundo año de secundaria detecta que sus estudiantes pueden recitar los principios de la democracia pero no pueden aplicarlos a situaciones cotidianas concretas. Cuando se les pregunta si una decisión específica es democrática o no, la mayoría no puede argumentar su respuesta con los principios que acababan de enunciar. ¿Cuál es la causa de esta brecha y cuál es la estrategia más adecuada?",
+"opts":["Los estudiantes tienen conocimiento declarativo (saben qué es la democracia) pero no conocimiento funcional (saben cuándo y cómo aplicarla): la estrategia es usar situaciones concretas, reales o simuladas, donde deban aplicar los principios como herramientas de análisis, y evaluar esa aplicación específicamente.","La brecha indica que los principios no fueron suficientemente memorizados: si los estudiantes los hubieran interiorizado más profundamente con más ejercicios de repetición y aplicación de la definición, podrían acceder a ellos con mayor fluidez al analizar situaciones.","El problema está en la complejidad de las situaciones usadas para la aplicación: si las situaciones fueran más simples y directamente vinculadas con las definiciones aprendidas, la transferencia ocurriría sin la dificultad que el docente observa actualmente.","La brecha es esperable porque los conceptos democráticos son abstractos para el nivel de segundo año: primero deben consolidarse como conocimiento declarativo antes de que los estudiantes puedan usarlos como herramientas de análisis de situaciones reales."],
+"exp":"La brecha entre saber la definición y poder aplicarla es la diferencia clásica entre conocimiento declarativo y funcional. Los conceptos democráticos deben enseñarse como herramientas de análisis desde el principio, no primero como definiciones y luego como aplicaciones. Las situaciones concretas donde el principio funciona como lente analítico son el medio de aprendizaje, no el ejercicio de cierre."},
+
+{"cat":"Secundaria",
+"text":"Un docente de Inglés de cuarto año implementa actividades comunicativas orales en cada clase, pero observa que los mismos cuatro o cinco estudiantes participan siempre, mientras el resto guarda silencio. Cuando el docente llama a estudiantes por nombre, responden con frases mínimas y rápidamente vuelven al silencio. El docente ha probado temas diferentes sin resultado. ¿Cuál es la causa más probable y la estrategia más efectiva?",
+"opts":["El silencio de la mayoría no es falta de conocimiento sino ansiedad comunicativa en segunda lengua, que se activa especialmente cuando la producción es espontánea y pública. La estrategia es estructurar la participación con tiempo de preparación escrita individual antes de la producción oral y formatos de menor exposición (pares, grupos pequeños) antes de la plenaria.","Los temas de conversación propuestos por el docente no conectan con los intereses de los estudiantes: si ellos eligieran los temas de discusión, la participación aumentaría porque tendrían mayor motivación para expresar sus propias perspectivas en inglés.","El silencio indica que el nivel de inglés del grupo es insuficiente para actividades comunicativas espontáneas en cuarto año: el docente debería retomar actividades estructuradas de práctica de vocabulario y gramática antes de regresar a las actividades comunicativas orales.","El problema está en que el docente llama a los estudiantes por nombre, lo que genera la presión de la expectativa individual: si las actividades fueran voluntarias, los estudiantes con mayor confianza participarían y los más ansiosos irían integrándose gradualmente."],
+"exp":"La ansiedad comunicativa en segunda lengua es uno de los predictores más sólidos de silencio en la clase de idiomas. No es falta de conocimiento sino miedo al error público. La preparación escrita previa reduce esa ansiedad; los formatos de menor exposición (pares) permiten la práctica sin el escrutinio del grupo completo. El voluntarismo sin estructura no resuelve la ansiedad."},
+
+{"cat":"Secundaria",
+"text":"Un docente de Biología de quinto año ha estado usando el mismo formato de clase durante todo el año: explicación del docente (30 min), resolución de ejercicios del libro (15 min) y corrección grupal (10 min). Los estudiantes aprueban los exámenes pero el docente nota que no pueden responder preguntas conceptuales que no aparecen en el libro cuando surgen en clase. ¿Qué revela este patrón y qué ajuste estructural es más pertinente?",
+"opts":["El formato actual entrena a los estudiantes para responder preguntas del libro, no para pensar biológicamente. El ajuste debe cambiar la naturaleza de las preguntas durante la corrección grupal: en lugar de verificar si la respuesta del libro fue copiada correctamente, formular preguntas que apliquen el concepto a situaciones no vistas.","El problema está en el tiempo de ejercitación: 15 minutos de práctica por sesión es insuficiente para consolidar los contenidos de Biología de quinto año. Aumentar el tiempo de práctica con ejercicios del libro a 30 minutos reduciría la brecha entre el rendimiento en exámenes y la comprensión conceptual real.","El formato es sólido pero necesita complementarse con una sesión semanal adicional de preguntas conceptuales abiertas, sin libro, donde los estudiantes puedan desarrollar el pensamiento biológico que el formato principal no ha logrado desarrollar.","Los estudiantes no pueden responder preguntas no vistas porque no están habituados al formato de pregunta conceptual abierta: si el docente incluyera ese tipo de preguntas en los exámenes con mayor frecuencia, los estudiantes se prepararían para responderlas."],
+"exp":"Un formato que siempre termina en verificar la respuesta del libro enseña a encontrar y copiar la respuesta correcta, no a pensar con los conceptos. El ajuste no es más tiempo del mismo ejercicio ni una sesión adicional: es cambiar qué se hace con los 10 minutos de corrección, usando ese tiempo para preguntas conceptuales que requieran aplicar el concepto más allá del libro."},
+
+{"cat":"Secundaria",
+"text":"El docente de Química de tercer año de secundaria quiere desarrollar el razonamiento científico de sus estudiantes usando experimentos. Diseña prácticas donde los estudiantes siguen un protocolo paso a paso y verifican al final si obtuvieron el resultado esperado. Después de ocho semanas de experimentos, los estudiantes ejecutan los protocolos con precisión pero no pueden explicar por qué ocurre lo que ocurre ni predecir qué pasaría si se cambiara una variable. ¿Qué error de diseño explica este resultado?",
+"opts":["Los experimentos están diseñados para confirmar, no para investigar: cuando el resultado esperado es conocido de antemano y el protocolo no deja lugar para la exploración, los estudiantes aprenden a ejecutar procedimientos, no a razonar científicamente. El rediseño debe incluir predicciones previas, variación de condiciones y análisis de resultados inesperados.","Los estudiantes no registran suficientemente sus observaciones durante el experimento: si incluyeran tablas de datos más detalladas y registros sistemáticos, podrían analizar los patrones con mayor profundidad y desarrollar las explicaciones causales que actualmente no logran.","Los experimentos son demasiado complejos para el nivel de tercero de secundaria: si el docente usara experimentos más simples con menos variables, los estudiantes podrían desarrollar la comprensión causal de lo que ocurre sin ser abrumados por la complejidad del procedimiento.","Los estudiantes necesitan más tiempo de discusión después del experimento: si se ampliara la fase de socialización de resultados de 10 a 25 minutos, el intercambio entre pares generaría las explicaciones causales que actualmente no emergen en el formato actual."],
+"exp":"Confirmar resultados conocidos es ejecución técnica, no investigación. El razonamiento científico se desarrolla cuando el resultado es genuinamente incierto para el estudiante: la predicción previa, la variación de condiciones y el análisis de lo inesperado son las condiciones del pensamiento científico real, no del protocolo de confirmación."},
+
+{"cat":"Secundaria",
+"text":"Un docente de Lengua Española de quinto año implementa un proyecto de escritura creativa durante ocho semanas. Al final, los estudiantes producen textos originales pero el docente nota que la mayoría son narrativas lineales con los mismos recursos retóricos que usaban al inicio del proyecto. La escritura mejoró en extensión y corrección gramatical pero no en complejidad ni en riqueza literaria. ¿Qué falla en el diseño del proyecto y cuál es el ajuste más pertinente?",
+"opts":["El proyecto no incluyó lecturas de textos literarios de referencia ni análisis de los recursos que hacen a esos textos complejos: la escritura creativa se desarrolla en diálogo con la lectura literaria, y sin ese insumo los estudiantes solo pueden reproducir lo que ya saben hacer.","Los estudiantes necesitaron más tiempo libre de escritura sin restricciones de forma ni de estructura: la presión de las ocho semanas y la evaluación docente pueden haber inhibido la exploración creativa que genera mayor riqueza y complejidad literaria.","El proyecto es demasiado largo: ocho semanas de escritura creativa produce fatiga y repetición. Proyectos de tres o cuatro semanas con mayor variedad de géneros habrían generado más diversidad de recursos sin que la extensión se convirtiera en el objetivo principal.","La retroalimentación del docente durante el proyecto se centró en la corrección gramatical en lugar de en los recursos literarios: si la retroalimentación hubiera señalado específicamente qué recursos enriquecerían el texto, los estudiantes habrían diversificado su escritura."],
+"exp":"La escritura creativa sin lectura literaria produce expansión de lo ya conocido, no desarrollo de nuevos recursos. La lectura de textos de referencia proporciona el repertorio de posibilidades que el escritor en formación no puede inventar solo. El análisis de cómo los textos literarios logran sus efectos es el insumo que enriquece la escritura."},
+
+// ─── ÉTICA PROFESIONAL (6) ───────────────────────────────────────────────────
+{"cat":"Ética profesional",
+"text":"El docente técnico de Gastronomía descubre que un estudiante de sexto año lleva varias semanas trabajando de noche como cocinero en un restaurante, llegando al taller visiblemente agotado y con las manos con quemaduras recientes que no puede explicar satisfactoriamente. El estudiante niega que sea un problema y dice que el trabajo le ayuda a prepararse para la FCT. El docente técnico debe decidir cómo actuar. ¿Cuál es la respuesta más adecuada?",
+"opts":["Conversar en privado con el estudiante desde una postura de cuidado y sin acusaciones, documentar las observaciones sobre el estado físico, y activar la ruta de orientación del centro para que se investigue si el trabajo nocturno representa un riesgo a la salud y al derecho a la educación del estudiante.","Aceptar la explicación del estudiante como válida dado que es mayor de edad y tiene derecho a trabajar, y limitar la intervención del docente a ajustar las exigencias del taller para que el agotamiento del estudiante no afecte su calificación durante el período.","Reportar el caso directamente a los padres del estudiante para que sean ellos quienes decidan si la situación laboral nocturna es compatible con la continuación del Bachillerato Técnico en el politécnico.","Hablar con el gerente del restaurante donde trabaja el estudiante para verificar las condiciones laborales y determinar si el trabajo puede contar como pre-FCT informal que aporte evidencias al portafolio del módulo de especialidad."],
+"exp":"Las quemaduras inexplicadas y el agotamiento visible son señales de posible riesgo físico que el docente técnico no puede ignorar aunque el estudiante sea mayor de edad. La ruta de orientación es el canal institucional correcto: la conversación privada sin acusaciones mantiene la confianza del estudiante y activa el proceso de investigación con los protocolos adecuados."},
+
+{"cat":"Ética profesional",
+"text":"Un docente de Ciencias Naturales recibe una propuesta de una empresa farmacéutica que quiere donar equipos de laboratorio al politécnico a cambio de que el docente incorpore en su módulo el análisis de ciertos medicamentos de esa empresa como casos de estudio. Los equipos son de alta calidad y el laboratorio los necesita. ¿Cuál es la consideración ética más relevante y la respuesta más adecuada?",
+"opts":["La donación condiciona el contenido curricular del módulo, lo que representa un conflicto de interés que compromete la objetividad pedagógica: el docente debe informar la propuesta a la dirección del politécnico, explorar si la donación puede desvincularse de la condición curricular, y rechazarla si la condición es inseparable del recurso.","La propuesta es pedagógicamente valiosa porque incorporar casos reales de la industria farmacéutica enriquece la formación técnica de los estudiantes: el docente puede aceptar la donación y los casos de estudio como complemento al currículo sin que eso constituya un conflicto de interés significativo.","El docente debe aceptar la donación de equipos y comprometerse a incluir los casos de estudio como un recurso adicional entre otros, garantizando que el análisis de los medicamentos de la empresa sea crítico y equilibrado con otras fuentes del sector.","La decisión debe ser tomada por la dirección del politécnico, no por el docente individualmente: el docente debe trasladar la propuesta a la dirección sin emitir juicio propio, ya que las decisiones de donación con condiciones curriculares son de carácter institucional."],
+"exp":"Una donación que condiciona el contenido curricular a la presencia de una empresa específica es un conflicto de interés aunque los recursos sean legítimamente necesarios. El docente debe informar a la dirección y trabajar para desconectar la donación de la condición: si no es posible, la donación comprometida debe rechazarse. Aceptar y 'ser crítico' no elimina el conflicto estructural."},
+
+{"cat":"Ética profesional",
+"text":"Al revisar los trabajos del período, el docente técnico de Diseño Gráfico detecta que dos estudiantes presentaron proyectos con imágenes de internet que tienen marca de agua, sin licencia y sin crédito, argumentando que 'en redes sociales todos lo hacen'. El docente debe decidir cómo gestionar la situación. ¿Cuál es la respuesta más adecuada?",
+"opts":["Gestionar el incidente como una oportunidad de formación ética profesional: explicar las implicaciones legales y profesionales del uso de imágenes sin licencia en diseño gráfico comercial, solicitar que corrijan los trabajos usando recursos libres de derechos, y evaluar los trabajos corregidos con el impacto que establezca el sistema del centro para uso de material sin derechos.","Devolver los trabajos sin calificar y pedir que sean rehechos desde cero sin indicar cuál es el problema específico, para que los estudiantes investiguen de forma autónoma cuál es la razón del rechazo y desarrollen mayor criterio sobre el uso de recursos digitales.","Aceptar los trabajos tal como están porque el uso informal de imágenes de internet es una práctica extendida en el sector digital y exigir licencias en el contexto de un trabajo escolar es una aplicación excesivamente rígida de normas que no corresponden al nivel formativo.","Calificar los trabajos con los criterios técnicos del módulo y añadir una nota al margen sobre el uso de imágenes sin licencia, sin que ese aspecto afecte la calificación ya que el currículo del módulo de Diseño Gráfico no incluye explícitamente la gestión de derechos de imagen como Criterio de Evaluación."],
+"exp":"El uso de imágenes sin licencia en diseño gráfico es relevante precisamente en ETP porque los egresados trabajarán en un sector donde eso tiene consecuencias legales y profesionales. Usar el incidente como formación ética con corrección del trabajo y consecuencia evaluativa proporcional es la respuesta que combina integridad pedagógica con pertinencia formativa para el sector."},
+
+{"cat":"Ética profesional",
+"text":"Un docente de secundaria descubre que su director le ha solicitado informalmente que mejore las calificaciones de los estudiantes del centro antes del cierre del período para que los indicadores de rendimiento del centro no caigan, argumentando que eso afectaría la imagen de la institución ante la supervisión regional. ¿Cuál es la postura ética más adecuada del docente?",
+"opts":["Explicar respetuosamente al director que las calificaciones reflejan el desempeño real de los estudiantes según los Criterios de Evaluación del módulo, y que modificarlas sin sustento en ese desempeño compromete la validez del sistema de evaluación y la integridad de la institución que se quiere proteger.","Revisar sus propios criterios de evaluación para verificar si hay alguna calificación que no estuvo suficientemente fundamentada y que podría ajustarse legítimamente, sin modificar aquellas que sí tienen respaldo sólido en las evidencias de desempeño.","Elevar la solicitud del director a la supervisión regional como denuncia formal de presión para manipular calificaciones, ya que una solicitud de ese tipo constituye una irregularidad que debe ser conocida por las autoridades educativas competentes.","Abstenerse de responder directamente al director y consultar con el sindicato docente cómo gestionar la situación, ya que una solicitud de esa naturaleza requiere el respaldo gremial antes de tomar cualquier decisión que pueda afectar la relación laboral con la dirección."],
+"exp":"La respuesta directa, respetuosa y fundada en la función pedagógica de la evaluación es la primera acción. El docente no necesita revisar criterios para complacer ni denunciar de inmediato: la claridad sobre qué es la evaluación y por qué no puede modificarse arbitrariamente es suficiente como primera respuesta, sin escalar ni ceder."},
+
+{"cat":"Ética profesional",
+"text":"Al finalizar el año, el docente técnico de Electricidad Industrial recibe la visita de un padre de familia que le entrega una tarjeta de felicitación y un sobre con dinero como agradecimiento porque su hijo aprobó el módulo y se graduará. El padre explica que es una costumbre de su familia y que no tiene ninguna intención de influir en nada ya que el año ya cerró. ¿Cuál es la respuesta ética más adecuada del docente?",
+"opts":["Declinar el sobre con dinero de forma amable y respetuosa, explicando que los docentes del sistema público no pueden recibir pagos de las familias de sus estudiantes independientemente del momento del año, y expresar su satisfacción por el logro del estudiante de otra forma.","Aceptar el gesto como reconocimiento profesional legítimo dado que el año ya cerró y no hay ninguna decisión evaluativa que pueda ser influenciada, separando el reconocimiento de cualquier conflicto de interés posible.","Aceptar la tarjeta y devolver el sobre con dinero, explicando que los testimonios de aprecio son bienvenidos pero que la compensación económica es una forma de reconocimiento que no corresponde al vínculo docente-familia en el sistema público.","Consultar con la dirección del centro antes de tomar cualquier decisión, ya que las normas sobre recepción de obsequios de familias pueden variar según el reglamento interno del centro y el docente no debe actuar sin conocer esa normativa específica."],
+"exp":"Las restricciones sobre recepción de pagos en el sistema público no dependen del momento del año ni de la intención declarada: el dinero de familias de estudiantes compromete la percepción de imparcialidad docente independientemente del contexto. Declinar con amabilidad y explicación es la respuesta correcta. Aceptar aunque sea 'solo la tarjeta' crea una distinción artificial que no cambia el fondo ético."},
+
+{"cat":"Ética profesional",
+"text":"El coordinador pedagógico de un politécnico detecta que un docente técnico de Gastronomía realiza clases particulares pagadas a estudiantes de su propio grupo fuera del horario escolar. Cuando se le menciona, el docente argumenta que no hay ninguna restricción formal en el reglamento interno sobre eso y que las clases son voluntarias para quienes quieran reforzar lo aprendido. ¿Cuál es la respuesta institucional y pedagógica más adecuada?",
+"opts":["Señalar al docente que aunque no exista una restricción formal explícita, la situación presenta un conflicto de interés: el mismo docente que evalúa a los estudiantes cobra por enseñarles fuera del aula, lo que puede distorsionar su objetividad evaluativa y genera desigualdad entre quienes pueden pagar y quienes no.","Aceptar la situación si no existe restricción formal en el reglamento, y proponer en el próximo consejo de docentes que se incluya una norma explícita sobre clases particulares para evitar que esta práctica se extienda a otros docentes del centro.","Pedir al docente que deje de cobrar por las clases adicionales y las ofrezca de forma gratuita como refuerzo voluntario, transformando así la práctica en una actividad de apoyo al aprendizaje sin el componente económico que genera el conflicto.","Investigar si los estudiantes que reciben las clases particulares obtienen calificaciones significativamente superiores a quienes no las reciben, y solo actuar si hay evidencia estadística de que el cobro está afectando la objetividad evaluativa del docente."],
+"exp":"El conflicto de interés existe aunque no haya evidencia de que afecte las calificaciones: la percepción de que pagar al docente mejora la nota ya compromete la integridad del proceso evaluativo. La ausencia de norma formal no elimina el problema ético; la institución debe señalarlo con fundamento y gestionar si se puede separar el conflicto o si la práctica debe cesar."},
+
+// ─── EVALUACIÓN Y METODOLOGÍA MIXTA (6) ──────────────────────────────────────
+{"cat":"Evaluación",
+"text":"Al aplicar una rúbrica de evaluación de presentaciones orales en quinto año de secundaria, el docente nota que los descriptores del nivel más alto (Excelente) son prácticamente idénticos a los del segundo nivel (Muy Bueno), con diferencias solo en adverbios como 'siempre' vs. 'generalmente'. Como resultado, la rúbrica no diferencia a los estudiantes con desempeño sobresaliente de los que tienen buen desempeño. ¿Cuál es el problema específico y cómo debe corregirse?",
+"opts":["Los descriptores de los niveles superiores no están anclados en conductas distintas sino en frecuencias de la misma conducta: el rediseño debe describir qué hace diferente un estudiante excelente (no cuántas veces lo hace), articulando las características cualitativas del desempeño que distinguen genuinamente un nivel de otro.","El problema está en el número de niveles: cuatro niveles producen diferencias mínimas entre los intermedios. Reducir a tres niveles (Logrado, En proceso, No logrado) eliminaría la ambigüedad entre los niveles superiores y haría la rúbrica más fácilmente aplicable.","La rúbrica tiene un problema de puntuación: si los puntos de cada nivel están muy juntos numéricamente, pequeñas diferencias en la descripción producen grandes diferencias en la nota. Separar más los rangos numéricos de cada nivel resolvería la falta de diferenciación.","Los descriptores deben ser escritos en colaboración con los estudiantes para que los niveles reflejen las expectativas del grupo, ya que una rúbrica co-construida tiene mayor validez de criterio que una diseñada exclusivamente por el docente."],
+"exp":"Los descriptores de rúbrica que solo difieren en frecuencia ('siempre' vs. 'generalmente') no describen desempeños cualitativamente distintos. El nivel excelente debe describir conductas que el nivel muy bueno genuinamente no exhibe: esa diferencia cualitativa, no la frecuencia de la misma conducta, es lo que hace que la rúbrica diferencie con precisión."},
+
+{"cat":"Evaluación",
+"text":"Un docente de Biología aplica una evaluación diagnóstica, una evaluación formativa en la semana tres, otra en la semana cinco y una sumativa al final. Al analizar los resultados, constata que el rendimiento en las formativas y la sumativa son casi idénticos entre sí pero significativamente más bajos que lo que los estudiantes demuestran en las discusiones de clase y en los trabajos informales. ¿Qué hipótesis pedagógica explica mejor esta inconsistencia y qué ajuste es necesario?",
+"opts":["Las evaluaciones formales (incluyendo las formativas calificadas) están midiendo la capacidad de los estudiantes bajo condiciones de evaluación, que activa un modo de respuesta diferente al que opera durante las discusiones informales. El ajuste es diversificar los instrumentos para que incluyan también evidencias del desempeño en contextos no evaluativos, como registros de observación durante clases.","La inconsistencia indica que los estudiantes se preparan específicamente para las evaluaciones pero no retienen el aprendizaje entre sesiones: la solución es espaciar las evaluaciones formativas a intervalos más largos para que el estudio previo se distribuya mejor en el tiempo.","Los instrumentos de evaluación formal son de mayor dificultad que las actividades informales de clase: si el docente ajustara el nivel de complejidad de las evaluaciones para que sea equivalente al de las discusiones de clase, los resultados serían más consistentes entre sí.","La brecha indica que las discusiones de clase no son un indicador confiable del aprendizaje real: los estudiantes pueden parecer comprensivos en la discusión oral sin tener la comprensión profunda que las evaluaciones escritas requieren."],
+"exp":"La discrepancia entre desempeño informal y evaluación formal puede indicar que el formato evaluativo activa condiciones (tiempo, presión, formato escrito) que no permiten que los estudiantes demuestren lo que saben en otros contextos. Diversificar los instrumentos para capturar evidencias del desempeño real en contextos variados es la respuesta más informada, no ajustar la dificultad ni desconfiar de la discusión."},
+
+{"cat":"Evaluación",
+"text":"Al revisar las calificaciones del período, el docente de Ciencias Sociales detecta que una estudiante obtuvo 60 puntos en la prueba escrita, 90 puntos en el proyecto grupal y 85 puntos en el portafolio individual. El promedio aritmético da 78.3 puntos. Sin embargo, el docente sospecha que los 90 puntos del proyecto grupal reflejan más el trabajo de sus compañeros que el de ella. ¿Cuál es la respuesta más adecuada?",
+"opts":["Revisar si el diseño de la evaluación del proyecto incluía componentes de evaluación individual dentro del trabajo grupal: si no los incluía, el problema es de diseño y la calificación debe registrarse tal como está, incorporando componentes individuales en el próximo proyecto para obtener evidencias más precisas.","Reducir la ponderación del proyecto grupal en la calificación de esa estudiante específicamente, dado que el docente tiene razones para sospechar que no refleja su aportación real, y asignar una calificación que en su juicio sea más representativa de su desempeño individual.","Pedir a la estudiante que realice una defensa oral del proyecto ante el docente para verificar si domina los contenidos, y ajustar la calificación del proyecto en función del desempeño en esa defensa oral.","Registrar la calificación promedio de los tres instrumentos y diseñar para el siguiente período un sistema de evaluación que permita verificar la contribución individual en los trabajos grupales, sin modificar las calificaciones ya asignadas en este período."],
+"exp":"Si el diseño del proyecto no incluía componentes de evaluación individual, la calificación grupal debe registrarse tal como está: el docente no puede reducirla de forma subjetiva para una estudiante específica sin evidencia documentada. La solución correcta es prospectiva: mejorar el diseño evaluativo para el próximo período. Modificar calificaciones por sospecha sin evidencia compromete la integridad del proceso."},
+
+{"cat":"Metodología",
+"text":"Un docente de Física de cuarto año implementa el aprendizaje cooperativo para resolver problemas de cinemática. Diseña grupos de cuatro con roles (explicador, cuestionador, registrador, verificador) y problemas con interdependencia positiva. Después de seis semanas, observa que los grupos funcionan bien en los problemas conocidos, pero cuando encuentra un problema de tipo nuevo ningún grupo puede resolverlo sin su intervención directa. ¿Cuál es la causa de esta limitación y qué ajuste es necesario?",
+"opts":["Los roles facilitan la organización del proceso conocido pero no desarrollan la capacidad de generar estrategias nuevas ante problemas no vistos: el ajuste es incorporar en el diseño cooperativo problemas genuinamente abiertos donde no haya un procedimiento previo aplicable, desarrollando la heurística de resolución de problemas como competencia grupal.","Los grupos necesitan mayor práctica con los tipos de problemas que ya conocen antes de enfrentarse a tipos nuevos: la transferencia a situaciones no vistas requiere un nivel de dominio de los tipos conocidos que todavía no se ha alcanzado en seis semanas de trabajo cooperativo.","El aprendizaje cooperativo es efectivo para la práctica y consolidación de contenidos pero no para el descubrimiento de estrategias nuevas: los problemas de tipo nuevo deben abordarse primero con instrucción directa del docente y luego practicarse de forma cooperativa.","El problema está en el diseño de los grupos: la interdependencia positiva funciona cuando los roles son complementarios, pero en la resolución de problemas de Física todos los roles terminan haciendo lo mismo. Sería más efectivo que cada integrante resolviera una parte distinta del problema."],
+"exp":"El aprendizaje cooperativo con procedimientos conocidos desarrolla ejecución colaborativa, no pensamiento estratégico ante lo desconocido. Los problemas abiertos donde no existe un procedimiento aplicable son los que desarrollan la heurística de resolución: el grupo debe generar la estrategia, no solo aplicar una conocida de forma distribuida."},
+
+{"cat":"Metodología",
+"text":"Un docente de Ciencias Naturales quiere implementar el modelo de indagación científica con sus estudiantes de segundo año de secundaria. En la primera sesión, entrega materiales y una pregunta investigable y pide a los grupos que diseñen su propio experimento. La sesión termina en desorganización: los grupos no saben cómo diseñar un experimento, los materiales se usan incorrectamente y ningún grupo produce datos útiles. ¿Cuál es la causa del problema y la respuesta pedagógica más adecuada?",
+"opts":["La indagación estructurada requiere que los estudiantes aprendan primero los componentes de un diseño experimental (variable independiente, dependiente, control, procedimiento) antes de diseñar uno propio: la primera sesión debió ser de modelado explícito del proceso de diseño experimental, no de implementación autónoma inmediata.","La pregunta investigable era demasiado abierta para el nivel de segundo año: si el docente hubiera proporcionado una pregunta más acotada con los parámetros del experimento más definidos, los grupos habrían podido trabajar con mayor autonomía sin tener que diseñar el procedimiento desde cero.","Los grupos eran demasiado grandes: con cuatro o cinco estudiantes por grupo en un primer experimento de indagación, la coordinación es muy difícil. Parejas o tríos habrían permitido una organización más eficiente del primer intento de diseño experimental.","La sesión fue un fracaso productivo que, bien aprovechado en la siguiente clase, puede convertirse en el punto de entrada más efectivo para enseñar el diseño experimental: analizar en plenaria qué salió mal y por qué genera más aprendizaje sobre el proceso científico que una sesión modelada perfectamente."],
+"exp":"La indagación autónoma requiere que los estudiantes dominen las herramientas del diseño experimental antes de usarlas de forma independiente. La primera sesión debió modelar explícitamente el proceso: qué es una variable, cómo se controla, cómo se diseña un procedimiento. Sin ese andamiaje previo, la indagación autónoma produce confusión, no descubrimiento."},
+
+{"cat":"Metodología",
+"text":"El docente técnico de Administración implementa el método de caso en el módulo de Gestión Empresarial. Presenta un caso real de una empresa local que quebró, con todos los datos disponibles. Los grupos analizan el caso y al presentar sus conclusiones, todos convergen en identificar los mismos tres errores de gestión. El docente esperaba perspectivas diversas y debate entre grupos. ¿Cuál es la causa de la convergencia y qué ajuste produciría análisis más diverso y profundo?",
+"opts":["El caso tiene una narrativa que guía implícitamente hacia los mismos errores: si todos los datos apuntan a las mismas causas, la convergencia es el resultado esperado del análisis. El ajuste es usar casos con información ambigua o incompleta donde distintas perspectivas analíticas producen interpretaciones genuantemente distintas.","Los grupos analizaron el caso con demasiada similitud metodológica: si cada grupo usara un marco de análisis diferente (financiero, de recursos humanos, de mercado, operativo), la misma información produciría perspectivas complementarias y diversas.","La convergencia indica que el análisis fue superficial: si el docente hubiera dado más tiempo para el análisis y pedido mayor profundidad de argumentación, los grupos habrían encontrado factores distintos más allá de los tres errores más obvios.","El caso fue demasiado real y documentado: la cantidad de información disponible sobre la empresa real redujo el espacio de interpretación. Un caso ficticio con información controlada habría permitido al docente diseñar la ambigüedad necesaria para el debate."],
+"exp":"La convergencia en el análisis de casos es un síntoma de que la narrativa del caso tiene una lectura dominante que todos siguen. La divergencia requiere casos con información genuinamente ambigua o incompleta donde distintas lecturas sean igualmente válidas. Un caso bien documentado con una historia clara no genera debate: confirma lo que los datos muestran."}
+];
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILIDADES
+═══════════════════════════════════════════════════════════════ */
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function lvl(p){
+  if(p>=18)return{label:'Excelente',inc:'32%',c:'#065f46',bg:'#ecfdf5',bc:'#10b981'};
+  if(p>=16)return{label:'Muy Bueno',inc:'28%',c:'#1e40af',bg:'#eff6ff',bc:'#3b82f6'};
+  if(p>=14)return{label:'Bueno',inc:'24%',c:'#4c1d95',bg:'#f5f3ff',bc:'#7c3aed'};
+  if(p>=12)return{label:'Satisfactorio',inc:'17%',c:'#78350f',bg:'#fffbeb',bc:'#f59e0b'};
+  return{label:'En Desarrollo',inc:'7%',c:'#7f1d1d',bg:'#fef2f2',bc:'#ef4444'};}
+
+// Extracción dinámica de las categorías existentes en el banco de Prueba
+const CATS = [...new Set(BANK.map(q => q.cat))];
+const CAT_COLORS = {
+  'ETP · Planificación': '#3b82f6',
+  'ETP · FCT': '#10b981',
+  'ETP · Evaluación': '#8b5cf6',
+  'ETP · Gestión del taller': '#f59e0b',
+  'ETP · Normativa': '#0ea5e9',
+  'Secundaria': '#f97316',
+  'Ética profesional': '#ef4444',
+  'Evaluación': '#06b6d4',
+  'Metodología': '#14b8a6'
+};
+
+function cColor(cat){ return CAT_COLORS[cat] || '#6b7280'; }
+
+function prepSession(){
+  const sel=shuffle(BANK).slice(0,40);
+  return sel.map(q=>{
+    const idx=q.opts.map((t,i)=>({t,c:i===0}));
+    const shuf=shuffle(idx);
+    return{cat:q.cat,text:q.text,opts:shuf.map(o=>o.t),correct:shuf.findIndex(o=>o.c),exp:q.exp};
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   APP
+═══════════════════════════════════════════════════════════════ */
+function App(){
+  const[phase,setPhase]=useState('intro');
+  const[qs,setQs]=useState([]);
+  const[cur,setCur]=useState(0);
+  const[ans,setAns]=useState({});
+  const[time,setTime]=useState(5400);
+  const[showExp,setShowExp]=useState(false);
+  const[rev,setRev]=useState(0);
+  const[flag,setFlag]=useState({});
+
+  useEffect(()=>{
+    if(phase!=='exam')return;
+    if(time<=0){setPhase('results');return;}
+    const t=setInterval(()=>setTime(p=>p-1),1000);
+    return()=>clearInterval(t);
+  },[phase,time]);
+
+  const start=()=>{
+    setQs(prepSession());
+    setCur(0);setAns({});setTime(5400);setShowExp(false);setFlag({});
+    setPhase('exam');
+  };
+
+  const pick=useCallback((idx)=>{
+    if(ans[cur]!==undefined)return;
+    setAns(p=>({...p,[cur]:idx}));setShowExp(true);
+  },[cur,ans]);
+
+  const next=()=>{setShowExp(false);if(cur<39)setCur(c=>c+1);else setPhase('results');};
+  const prev=()=>{setShowExp(false);if(cur>0)setCur(c=>c-1);};
+
+  const answered=Object.keys(ans).length;
+  const prog=Math.round(answered/40*100);
+  const correct=qs.filter((_,i)=>ans[i]===qs[i]?.correct).length;
+  const score=(correct*0.5);
+  const lv=lvl(score);
+  const tc=time<300?'#991b1b':time<600?'#92400e':'#1e40af';
+  const tbg=time<300?'#fee2e2':time<600?'#fef3c7':'#dbeafe';
+
+  // Category breakdown
+  const catStats=useMemo(()=>{
+    if(!qs.length)return{};
+    return CATS.reduce((acc,cat)=>{
+      const cqs=qs.filter(q=>q.cat===cat);
+      const ci=cqs.map(q=>qs.indexOf(q));
+      const tot=cqs.length;
+      const ok=ci.filter(i=>ans[i]===qs[i]?.correct).length;
+      const done=ci.filter(i=>ans[i]!==undefined).length;
+      acc[cat]={tot,ok,done,pct:done?Math.round(ok/done*100):null};
+      return acc;
+    },{});
+  },[qs,ans]);
+
+  /* ── INTRO ─────────────────────────────── */
+  if(phase==='intro')return h('div',{className:'wrap'},
+    h('div',{className:'header'},
+      h('div',{style:{display:'flex',alignItems:'center',gap:10,marginBottom:8}},
+        h('i',{className:'ti ti-certificate',style:{fontSize:28,color:'#fff'}}),
+        h('div',null,
+          h('p',{style:{fontSize:11,color:'rgba(255,255,255,.7)',margin:0,fontWeight:600,letterSpacing:'.06em'}},'MINERD · EDD 2025–2026'),
+          h('h1',{style:{fontSize:22,fontWeight:500,color:'#fff',margin:0}},'Simulador Etapa V — ERP')
+        )
+      ),
+      h('p',{style:{color:'rgba(255,255,255,.82)',fontSize:13.5,margin:0,lineHeight:1.65}},'Secundaria y Educación Técnico-Profesional · 40 ítems por sesión · Banco de ' + BANK.length + ' preguntas')
+    ),
+    h('div',{className:'metric-grid'},
+      [{i:'ti-list-numbers',v:BANK.length.toString(),l:'preguntas en banco'},{i:'ti-shuffle',v:'40',l:'ítems por intento'},{i:'ti-clock',v:'90 min',l:'duración máxima'},{i:'ti-coin',v:'20 pts',l:'puntuación total'}].map(c=>
+        h('div',{key:c.l,className:'metric'},
+          h('i',{className:`ti ${c.i}`,style:{fontSize:16,color:'#2563eb'}}),
+          h('p',{className:'metric-val'},c.v),
+          h('p',{className:'metric-lbl'},c.l)
+        )
+      )
+    ),
+    h('div',{className:'card',style:{marginBottom:12}},
+      h('p',{className:'section-title',style:{marginBottom:10}},'Competencias evaluadas'),
+      h('div',{style:{display:'flex',flexWrap:'wrap',gap:5,marginBottom:12}},
+        CATS.map(c=>h('span',{key:c,className:'pill',style:{background:cColor(c)+'18',color:cColor(c)}},c))
+      ),
+      h('div',{style:{borderTop:'0.5px solid #e5e7eb',paddingTop:12}},
+        h('p',{className:'section-title',style:{marginBottom:8}},'Características del simulador'),
+        [
+          `Banco de ${BANK.length} preguntas: cada intento selecciona 40 de forma aleatoria.`,
+          'Las opciones de respuesta se mezclan aleatoriamente en cada sesión.',
+          'Cada respuesta vale 0.5 puntos — 40 ítems = 20 puntos totales.',
+          'Cronómetro de 90 minutos sin pausa; si llega a cero, la sesión concluye.',
+          'Retroalimentación técnica al responder y revisión detallada al finalizar.',
+          'Análisis de desempeño por categoría al finalizar la sesión.',
+        ].map((t,i)=>h('div',{key:i,style:{display:'flex',gap:8,alignItems:'flex-start',marginBottom:6}},
+          h('i',{className:'ti ti-check',style:{fontSize:13,color:'#2563eb',marginTop:3,flexShrink:0}}),
+          h('p',{style:{fontSize:13,color:'#4b5563',margin:0,lineHeight:1.6}},t)
+        ))
+      )
+    ),
+    h('div',{className:'tip'},
+      h('div',{style:{display:'flex',gap:8,alignItems:'flex-start'}},
+        h('i',{className:'ti ti-bulb',style:{fontSize:14,color:'#d97706',marginTop:2,flexShrink:0}}),
+        h('p',{style:{fontSize:12.5,color:'#78350f',margin:0,lineHeight:1.65}},
+          h('strong',null,'Criterio clave: '),
+          'Este simulador evalúa análisis pedagógico profundo, no reconocimiento de opciones obvias. Todas las alternativas son plausibles; la correcta es aquella que resulta más fundamentada, completa y coherente con los principios de una enseñanza de calidad en el nivel secundario y técnico-profesional.'
+        )
+      )
+    ),
+    h('button',{onClick:start,style:{width:'100%',padding:'13px',background:'#2563eb',color:'#fff',border:'none',borderRadius:10,fontSize:15,fontWeight:600,cursor:'pointer',letterSpacing:'.01em'}},
+      'Iniciar simulación →'
+    )
+  );
+
+  /* ── RESULTS ───────────────────────────── */
+  if(phase==='results'){
+    const unanswered=40-Object.keys(ans).length;
+    const wrong=Object.keys(ans).length-correct;
+    return h('div',{className:'wrap'},
+      h('div',{style:{background:lv.bg,border:`1.5px solid ${lv.bc}`,borderRadius:14,padding:'1.5rem 2rem',textAlign:'center',marginBottom:14}},
+        h('i',{className:'ti ti-trophy',style:{fontSize:42,color:lv.c,display:'block',marginBottom:6}}),
+        h('p',{style:{fontSize:36,fontWeight:700,color:lv.c,margin:'4px 0 2px'}},score.toFixed(1),' / 20'),
+        h('p',{style:{fontSize:18,fontWeight:600,color:lv.c,margin:'0 0 4px'}},'Nivel: ',lv.label),
+        h('p',{style:{fontSize:13.5,color:lv.c,opacity:.85,margin:0}},'Incentivo salarial correspondiente: ',h('strong',null,lv.inc))
+      ),
+      h('div',{style:{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:10,marginBottom:14}},
+        [{l:'Correctas',v:correct,pts:(correct*0.5).toFixed(1)+'pts',c:'#065f46',bg:'#ecfdf5'},{l:'Incorrectas',v:wrong,pts:(wrong*0.5).toFixed(1)+'pts',c:'#7f1d1d',bg:'#fef2f2'},{l:'Sin responder',v:unanswered,pts:'0 pts',c:'#374151',bg:'#f9fafb'}].map(c=>
+          h('div',{key:c.l,style:{background:c.bg,borderRadius:10,padding:'12px',textAlign:'center',border:`0.5px solid ${c.c}20`}},
+            h('p',{style:{fontSize:26,fontWeight:700,margin:'0 0 2px',color:c.c}},c.v),
+            h('p',{style:{fontSize:11,color:c.c,opacity:.8,margin:'0 0 2px'}},c.pts),
+            h('p',{style:{fontSize:12,color:c.c,margin:0}},c.l)
+          )
+        )
+      ),
+      h('div',{className:'card',style:{marginBottom:12}},
+        h('p',{className:'section-title',style:{marginBottom:12}},'Desempeño por categoría'),
+        CATS.map(cat=>{
+          const s=catStats[cat];
+          if(!s||s.tot===0)return null;
+          const color=cColor(cat);
+          return h('div',{key:cat,style:{marginBottom:12}},
+            h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:3}},
+              h('div',{style:{display:'flex',alignItems:'center',gap:6}},
+                h('div',{style:{width:8,height:8,borderRadius:'50%',background:color,flexShrink:0}}),
+                h('span',{style:{fontSize:13,fontWeight:500,color:'#374151'}},cat)
+              ),
+              h('span',{style:{fontSize:12,color:'#6b7280'}},s.done>0?`${s.ok}/${s.done} · ${s.pct}%`:`0/${s.tot}`)
+            ),
+            h('div',{className:'cat-bar'},
+              h('div',{className:'cat-fill',style:{width:`${s.pct||0}%`,background:color}})
+            )
+          );
+        })
+      ),
+      h('div',{className:'card',style:{marginBottom:14}},
+        h('p',{className:'section-title',style:{marginBottom:10}},'Escala de incentivos salariales'),
+        [['Excelente','18–20','32%'],['Muy Bueno','16–17.5','28%'],['Bueno','14–15.5','24%'],['Satisfactorio','12–13.5','17%'],['En Desarrollo','<12','7%']].map(r=>{
+          const act=r[0]===lv.label;
+          return h('div',{key:r[0],className:'scale-row',style:{background:act?lv.bg:'transparent',border:act?`1px solid ${lv.bc}40`:'1px solid transparent'}},
+            h('span',{style:{fontSize:13.5,fontWeight:act?600:400,color:'#111827'}},r[0],(act?' ←':'')),
+            h('span',{style:{fontSize:12.5,color:'#6b7280'}},r[1],' pts'),
+            h('span',{style:{fontSize:13.5,fontWeight:600,color:act?lv.c:'#9ca3af'}},r[2])
+          );
+        })
+      ),
+      h('div',{style:{display:'flex',gap:10}},
+        h('button',{onClick:()=>{setPhase('review');setRev(0);},className:'nav-btn nav-sec',style:{flex:1}},'Revisar respuestas'),
+        h('button',{onClick:start,className:'nav-btn nav-pri',style:{flex:1}},'Nuevo intento (rotación aleatoria)')
+      )
+    );
+  }
+
+  /* ── REVIEW ────────────────────────────── */
+  if(phase==='review'){
+    const rq=qs[rev];
+    const ua=ans[rev];
+    const isOk=ua===rq?.correct;
+    return h('div',{className:'wrap'},
+      h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}},
+        h('h2',{style:{fontSize:16,fontWeight:600,color:'#111827',margin:0}},'Revisión de respuestas'),
+        h('button',{onClick:()=>setPhase('results'),style:{fontSize:13,color:'#2563eb',background:'none',border:'none',cursor:'pointer'}},'← Resultados')
+      ),
+      h('div',{style:{display:'flex',flexWrap:'wrap',gap:5,marginBottom:14}},
+        qs.map((_,i)=>{
+          const a=ans[i];
+          const ok2=a===qs[i]?.correct;
+          return h('button',{key:i,onClick:()=>setRev(i),className:`review-num${a!==undefined?(ok2?' ok':' bad'):(flag[i]?' skip':'')} ${i===rev?'act':''}`,style:{}},''+( i+1));
+        })
+      ),
+      rq&&h('div',{className:'card',style:{marginBottom:10}},
+        h('span',{className:'catmod',style:{background:cColor(rq.cat)+'18',color:cColor(rq.cat)}},rq.cat),
+        h('p',{style:{fontSize:11.5,color:'#9ca3af',margin:'0 0 6px',fontWeight:500}},'ÍTEM '+(rev+1)+' DE 40'),
+        h('p',{style:{fontSize:14,color:'#111827',lineHeight:1.75,margin:'0 0 14px'}},rq.text),
+        rq.opts.map((opt,i)=>{
+          const ok3=i===rq.correct,sel=i===ua;
+          let bg='transparent',border='0.5px solid #e5e7eb',col='#111827';
+          if(ok3){bg='#ecfdf5';border='1.5px solid #10b981';col='#065f46';}
+          if(sel&&!ok3){bg='#fef2f2';border='1.5px solid #ef4444';col='#7f1d1d';}
+          return h('div',{key:i,style:{display:'flex',gap:10,alignItems:'flex-start',padding:'10px 13px',borderRadius:9,background:bg,border,marginBottom:6}},
+            h('span',{style:{fontSize:12.5,fontWeight:600,minWidth:20,color:col,flexShrink:0}},['A','B','C','D'][i]),
+            h('span',{style:{fontSize:13,color:col,lineHeight:1.6}},opt),
+            ok3&&h('i',{className:'ti ti-check',style:{fontSize:14,color:'#10b981',marginLeft:'auto',flexShrink:0}}),
+            sel&&!ok3&&h('i',{className:'ti ti-x',style:{fontSize:14,color:'#ef4444',marginLeft:'auto',flexShrink:0}})
+          );
+        }),
+        h('div',{style:{background:'#eff6ff',border:'0.5px solid #bfdbfe',borderLeft:'3px solid #2563eb',borderRadius:8,padding:'10px 13px',marginTop:10}},
+          h('p',{style:{fontSize:11.5,fontWeight:600,color:'#1e40af',margin:'0 0 3px'}},'Explicación'),
+          h('p',{style:{fontSize:13,color:'#1e40af',margin:0,lineHeight:1.65}},rq.exp)
+        )
+      ),
+      h('div',{style:{display:'flex',gap:10}},
+        h('button',{onClick:()=>setRev(r=>Math.max(0,r-1)),disabled:rev===0,className:'nav-btn nav-sec',style:{flex:1,opacity:rev===0?.35:1}},'← Anterior'),
+        h('button',{onClick:()=>setRev(r=>Math.min(39,r+1)),disabled:rev===39,className:'nav-btn nav-pri',style:{flex:1,opacity:rev===39?.35:1}},'Siguiente →')
+      )
+    );
+  }
+
+  /* ── EXAM ──────────────────────────────── */
+  if(!qs.length)return null;
+  const q=qs[cur];
+  const ua=ans[cur];
+  const isAns=ua!==undefined;
+  const letters=['A','B','C','D'];
+
+  return h('div',{className:'wrap'},
+    h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}},
+      h('div',{style:{display:'flex',alignItems:'center',gap:7}},
+        h('span',{className:'pill pill-blue'},'Ítem '+(cur+1)+' / 40'),
+        flag[cur]&&h('span',{className:'pill pill-amber'},'Marcada'),
+        h('span',{className:'pill',style:{background:cColor(q.cat)+'18',color:cColor(q.cat)}},q.cat)
+      ),
+      h('div',{style:{display:'flex',alignItems:'center',gap:8}},
+        h('button',{onClick:()=>setFlag(f=>({...f,[cur]:!f[cur]})),style:{background:'none',border:'none',cursor:'pointer',color:flag[cur]?'#d97706':'#d1d5db',padding:'2px 4px'}},
+          h('i',{className:`ti ${flag[cur]?'ti-bookmark-filled':'ti-bookmark'}`,style:{fontSize:17}})
+        ),
+        h('span',{className:'timer',style:{background:tbg,color:tc}},
+          h('i',{className:'ti ti-clock',style:{fontSize:13,marginRight:4}}),
+          fmt(time)
+        )
+      )
+    ),
+    h('div',{style:{marginBottom:10}},
+      h('div',{className:'progress-bar'},h('div',{className:'progress-fill',style:{width:prog+'%'}})),
+      h('p',{style:{fontSize:11,color:'#9ca3af',margin:'3px 0 0',textAlign:'right'}},answered,' respondidas · ',(40-answered),' restantes · ',score.toFixed(1),' / 20 pts')
+    ),
+    h('div',{className:'card'},
+      h('p',{style:{fontSize:14.5,color:'#111827',lineHeight:1.78,margin:0}},q.text)
+    ),
+    h('div',{style:{display:'flex',flexDirection:'column',gap:0}},
+      q.opts.map((opt,i)=>{
+        const ok=isAns&&i===q.correct;
+        const wrong=isAns&&i===ua&&ua!==q.correct;
+        let extra={};
+        if(ok)extra={background:'#ecfdf5',border:'1.5px solid #10b981'};
+        else if(wrong)extra={background:'#fef2f2',border:'1.5px solid #ef4444'};
+        return h('button',{key:i,onClick:()=>pick(i),className:'opt-btn',disabled:isAns,style:{...extra,cursor:isAns?'default':'pointer'}},
+          h('span',{className:`badge ${ok?'badge-ok':wrong?'badge-err':i===ua?'badge-sel':'badge-neutral'}`},letters[i]),
+          h('span',{style:{fontSize:13.5,color:'#1f2937',lineHeight:1.65,flex:1}},opt),
+          ok&&h('i',{className:'ti ti-check',style:{fontSize:15,color:'#10b981',flexShrink:0,marginTop:2}}),
+          wrong&&h('i',{className:'ti ti-x',style:{fontSize:15,color:'#ef4444',flexShrink:0,marginTop:2}})
+        );
+      })
+    ),
+    isAns&&showExp&&h('div',{className:'explain'},
+      h('div',{style:{display:'flex',gap:8,alignItems:'flex-start'}},
+        h('i',{className:'ti ti-info-circle',style:{fontSize:15,color:'#2563eb',marginTop:2,flexShrink:0}}),
+        h('div',null,
+          h('p',{style:{fontSize:12,fontWeight:600,color:'#1e40af',margin:'0 0 3px'}},'Explicación'),
+          h('p',{style:{fontSize:13,color:'#1e40af',margin:0,lineHeight:1.68}},q.exp)
+        )
+      )
+    ),
+    h('div',{style:{display:'flex',gap:10,marginTop:10}},
+      h('button',{onClick:prev,disabled:cur===0,className:'nav-btn nav-sec',style:{flex:1,opacity:cur===0?.35:1}},'← Anterior'),
+      cur<39
+        ?h('button',{onClick:next,className:'nav-btn nav-pri',style:{flex:2}},isAns?'Siguiente →':'Omitir →')
+        :h('button',{onClick:()=>setPhase('results'),className:'nav-btn nav-pri',style:{flex:2,background:'#065f46'}},'Finalizar y ver resultados ✓')
+    )
+  );
+}
+ReactDOM.render(h(App),document.getElementById('root'));
+</script>
+</body>
+</html>
